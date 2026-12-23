@@ -31,12 +31,6 @@ const jobsTags = {
 export const content = {
   en: {
     nav: { home: "Home", work: "Work", experience: "Experience", stack: "Stack", contact: "Contact" },
-    announce: {
-      text: "New project: a retail AI lakehouse on Snowflake and Microsoft Fabric.",
-      short: "New: retail AI lakehouse on Snowflake + Fabric",
-      cta: "See it →",
-      href: "#work",
-    },
     themeLight: "Switch to light theme",
     themeDark: "Switch to dark theme",
     hero: {

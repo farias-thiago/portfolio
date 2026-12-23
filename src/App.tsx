@@ -75,14 +75,6 @@ function Nav(props: {
   const active = useActiveSection();
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
-      <a
-        href={t.announce.href}
-        className="block border-b border-line bg-bg-soft/60 px-4 py-2 text-center text-[12px] text-ink-dim transition-colors hover:text-ink"
-      >
-        <span className="text-accent">✦</span> <span className="sm:hidden">{t.announce.short}</span>
-        <span className="hidden sm:inline">{t.announce.text}</span>{" "}
-        <span className="hidden underline decoration-line underline-offset-4 sm:inline">{t.announce.cta}</span>
-      </a>
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 sm:px-8">
         <a href="#home" className="flex items-center gap-2.5" aria-label="thiagofarias.dev, back to top">
           <img src="/img/avatar.jpg" alt="" className="size-7 rounded-full border border-line object-cover" />
@@ -161,7 +153,7 @@ const rise = {
 
 function Hero({ t }: { t: Content }) {
   return (
-    <section id="home" className="flex min-h-[100svh] flex-col justify-center pb-10 pt-36">
+    <section id="home" className="flex min-h-[100svh] flex-col justify-center pb-10 pt-28">
       <motion.div
         initial="hidden"
         animate="show"
