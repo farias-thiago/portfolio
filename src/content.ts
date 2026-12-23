@@ -77,7 +77,7 @@ export const content = {
         repo: "View on GitHub",
         hint: "Power BI report on a Direct Lake model",
       },
-      browserHint: "Databricks AI/BI dashboard on Unity Catalog tables",
+      browserHint: "Risk Intelligence report on Unity Catalog tables",
     },
     exp: {
       title: "Experience & education",
