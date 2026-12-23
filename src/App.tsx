@@ -358,15 +358,17 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
 type Shot = { light: string; dark: string; label: string };
 
 const FRAUD_SHOTS: Shot[] = [
-  { light: "/img/fraud-ri-overview-light.png", dark: "/img/fraud-ri-overview-dark.png", label: "Overview" },
-  { light: "/img/fraud-ri-triage-light.png", dark: "/img/fraud-ri-triage-dark.png", label: "LLM triage" },
+  { light: "/img/fraud-ri-overview-light.png?v=2", dark: "/img/fraud-ri-overview-dark.png?v=2", label: "Overview" },
+  { light: "/img/fraud-ri-triage-light.png?v=2", dark: "/img/fraud-ri-triage-dark.png?v=2", label: "LLM triage" },
+  { light: "/img/fraud-ri-guide-light.png", dark: "/img/fraud-ri-guide-dark.png", label: "Guide" },
 ];
 
 const RETAIL_SHOTS: Shot[] = [
-  { light: "/img/retail-sales-light.png", dark: "/img/retail-sales.png?v=4", label: "Sales" },
-  { light: "/img/retail-forecast-light.png", dark: "/img/retail-forecast.png?v=4", label: "Forecast" },
-  { light: "/img/retail-reviews-light.png", dark: "/img/retail-reviews.png?v=4", label: "Reviews" },
-  { light: "/img/retail-loyalty-light.png", dark: "/img/retail-loyalty.png?v=4", label: "Loyalty" },
+  { light: "/img/retail-sales-light.png?v=2", dark: "/img/retail-sales.png?v=5", label: "Sales" },
+  { light: "/img/retail-forecast-light.png?v=2", dark: "/img/retail-forecast.png?v=5", label: "Forecast" },
+  { light: "/img/retail-reviews-light.png?v=2", dark: "/img/retail-reviews.png?v=5", label: "Reviews" },
+  { light: "/img/retail-loyalty-light.png?v=2", dark: "/img/retail-loyalty.png?v=5", label: "Loyalty" },
+  { light: "/img/retail-guide-light.png", dark: "/img/retail-guide.png", label: "Guide" },
 ];
 
 type Project = {
@@ -426,7 +428,7 @@ function ProjectCard({
   flip?: boolean;
 }) {
   return (
-    <div className={`grid items-center gap-10 ${flip ? "lg:grid-cols-[1.1fr_1fr]" : "lg:grid-cols-[1fr_1.1fr]"}`}>
+    <div className={`grid items-center gap-10 [&>*]:min-w-0 ${flip ? "lg:grid-cols-[1.1fr_1fr]" : "lg:grid-cols-[1fr_1.1fr]"}`}>
       <Reveal className={flip ? "lg:order-2" : ""}>
         <p className="font-mono text-xs text-ink-faint">{p.kicker}</p>
         <h3 className="mt-2 text-4xl font-semibold tracking-[-0.03em]">{p.name}</h3>
@@ -480,7 +482,7 @@ function BrowserFrame({
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0.2, 0.8], parallax ? ["0%", "-18%"] : ["0%", "0%"]);
   return (
-    <figure ref={ref}>
+    <figure ref={ref} className="min-w-0">
       <div className="overflow-hidden rounded-2xl border border-line bg-bg-soft shadow-xl shadow-black/5 dark:shadow-black/40">
         <div className="flex items-center gap-3 border-b border-line px-3 py-2">
           <div className="flex gap-1.5" aria-hidden>
@@ -488,14 +490,14 @@ function BrowserFrame({
             <span className="size-2.5 rounded-full bg-ink-faint/30" />
             <span className="size-2.5 rounded-full bg-ink-faint/30" />
           </div>
-          <div className="flex gap-1" role="tablist">
+          <div className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist">
             {shots.map((s, i) => (
               <button
                 key={s.label}
                 role="tab"
                 aria-selected={tab === i}
                 onClick={() => setTab(i)}
-                className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors ${
                   tab === i ? "bg-bg text-ink shadow-sm" : "text-ink-faint hover:text-ink"
                 }`}
               >
