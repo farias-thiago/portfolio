@@ -355,6 +355,7 @@ const FRAUD_SHOTS: Shot[] = [
 ];
 
 const RETAIL_SHOTS: Shot[] = [
+  { src: "/img/retail-sales.png", label: "Sales" },
   { src: "/img/retail-forecast.png", label: "Forecast" },
   { src: "/img/retail-reviews.png", label: "Reviews" },
   { src: "/img/retail-loyalty.png", label: "Loyalty" },
