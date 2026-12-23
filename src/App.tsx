@@ -85,7 +85,7 @@ function Nav(props: {
       </a>
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 sm:px-8">
         <a href="#home" className="flex items-center gap-2.5" aria-label="thiagofarias.dev, back to top">
-          <img src="/img/thiago.jpg" alt="" className="size-7 rounded-full border border-line object-cover" />
+          <img src="/img/avatar.jpg" alt="" className="size-7 rounded-full border border-line object-cover" />
           <span className="text-[15px] font-medium tracking-[-0.01em] text-ink">
             thiagofarias<span className="text-accent">.dev</span>
           </span>
