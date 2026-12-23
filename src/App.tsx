@@ -378,6 +378,8 @@ type Project = {
   facts: { value: string; label: string }[];
   tags: string[];
   repo: string;
+  /** A live page of the project, opened in the theme the visitor is using on this site. */
+  live?: { label: string; href: string };
 };
 
 function Work({ t }: { t: Content }) {
@@ -448,14 +450,30 @@ function ProjectCard({
             </li>
           ))}
         </ul>
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
-        >
-          {p.repo} ↗
-        </a>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
+          >
+            {p.repo} ↗
+          </a>
+          {p.live && (
+            <a
+              href={p.live.href}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => {
+                const light = !document.documentElement.classList.contains("dark");
+                e.currentTarget.href = p.live!.href + (light ? "?theme=light" : "");
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink transition-transform hover:-translate-y-0.5"
+            >
+              {p.live.label} ↗
+            </a>
+          )}
+        </div>
       </Reveal>
       <Reveal delay={0.1} className={flip ? "lg:order-1" : ""}>
         <BrowserFrame hint={hint} shots={shots} project={project} aspect={aspect} parallax={parallax} />

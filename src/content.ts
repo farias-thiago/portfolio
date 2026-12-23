@@ -63,6 +63,7 @@ export const content = {
         ],
         tags: ["Lakeflow", "Unity Catalog", "SCD2", "MLflow", "LightGBM", "ai_query", "Asset Bundles"],
         repo: "View on GitHub",
+        live: { label: "Open the report", href: "/reports/fraud-risk-intelligence.html" },
       },
       p2: {
         kicker: "Open source · Snowflake + Microsoft Fabric",
