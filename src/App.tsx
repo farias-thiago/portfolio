@@ -347,72 +347,129 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
 
 /* ───────────────────────── work ───────────────────────── */
 
-function Work({ t }: { t: Content }) {
-  const p = t.work.p1;
-  return (
-    <section id="work" className="py-16">
-      <SectionTitle n="01" title={t.work.title} />
-      <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-        <Reveal>
-          <p className="font-mono text-xs text-ink-faint">{p.kicker}</p>
-          <h3 className="mt-2 text-4xl font-semibold tracking-[-0.03em]">{p.name}</h3>
-          <p className="mt-4 leading-relaxed text-ink-dim">{p.desc}</p>
-          <dl className="mt-6 grid gap-3 min-[480px]:grid-cols-3">
-            {p.facts.map((f) => (
-              <div key={f.label} className="rounded-xl border border-line bg-bg-soft p-3">
-                <dt className="text-lg font-semibold tracking-tight">{f.value}</dt>
-                <dd className="mt-1 text-xs leading-snug text-ink-dim">{f.label}</dd>
-              </div>
-            ))}
-          </dl>
-          <ul className="mt-5 flex flex-wrap gap-1.5">
-            {p.tags.map((tag) => (
-              <li key={tag} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-dim">
-                {tag}
-              </li>
-            ))}
-          </ul>
-          <a
-            href={links.fraudRepo}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
-          >
-            {p.repo} ↗
-          </a>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <BrowserFrame hint={t.work.browserHint} />
-        </Reveal>
-      </div>
+type Shot = { src: string; label: string };
 
-      <Reveal className="mt-16">
-        <div className="rounded-2xl border border-dashed border-line p-6 sm:p-8">
-          <p className="flex items-center gap-2 font-mono text-xs text-ink-faint">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-400 opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-amber-500" />
-            </span>
-            {t.work.p2.kicker}
-          </p>
-          <h3 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">{t.work.p2.name}</h3>
-          <p className="mt-2 max-w-2xl text-ink-dim">{t.work.p2.desc}</p>
-        </div>
-      </Reveal>
-    </section>
-  );
-}
-
-const SHOTS = [
+const FRAUD_SHOTS: Shot[] = [
   { src: "/img/04-dashboard.png", label: "Overview" },
   { src: "/img/07-dashboard-llm.png", label: "LLM triage" },
 ];
 
-function BrowserFrame({ hint }: { hint: string }) {
+const RETAIL_SHOTS: Shot[] = [
+  { src: "/img/retail-forecast.png", label: "Forecast" },
+  { src: "/img/retail-reviews.png", label: "Reviews" },
+  { src: "/img/retail-loyalty.png", label: "Loyalty" },
+];
+
+type Project = {
+  kicker: string;
+  name: string;
+  desc: string;
+  facts: { value: string; label: string }[];
+  tags: string[];
+  repo: string;
+};
+
+function Work({ t }: { t: Content }) {
+  return (
+    <section id="work" className="py-16">
+      <SectionTitle n="01" title={t.work.title} />
+      <ProjectCard
+        p={t.work.p1}
+        href={links.fraudRepo}
+        shots={FRAUD_SHOTS}
+        hint={t.work.browserHint}
+        project="Fraud AI Lakehouse"
+        aspect="aspect-[16/11]"
+        parallax
+      />
+      <div className="mt-24">
+        <ProjectCard
+          p={t.work.p2}
+          href={links.retailRepo}
+          shots={RETAIL_SHOTS}
+          hint={t.work.p2.hint}
+          project="Retail AI Lakehouse"
+          aspect="aspect-[1128/636]"
+          flip
+        />
+      </div>
+    </section>
+  );
+}
+
+function ProjectCard({
+  p,
+  href,
+  shots,
+  hint,
+  project,
+  aspect,
+  parallax = false,
+  flip = false,
+}: {
+  p: Project;
+  href: string;
+  shots: Shot[];
+  hint: string;
+  project: string;
+  aspect: string;
+  parallax?: boolean;
+  flip?: boolean;
+}) {
+  return (
+    <div className={`grid items-center gap-10 ${flip ? "lg:grid-cols-[1.1fr_1fr]" : "lg:grid-cols-[1fr_1.1fr]"}`}>
+      <Reveal className={flip ? "lg:order-2" : ""}>
+        <p className="font-mono text-xs text-ink-faint">{p.kicker}</p>
+        <h3 className="mt-2 text-4xl font-semibold tracking-[-0.03em]">{p.name}</h3>
+        <p className="mt-4 leading-relaxed text-ink-dim">{p.desc}</p>
+        <dl className="mt-6 grid gap-3 min-[480px]:grid-cols-3">
+          {p.facts.map((f) => (
+            <div key={f.label} className="rounded-xl border border-line bg-bg-soft p-3">
+              <dt className="text-lg font-semibold tracking-tight">{f.value}</dt>
+              <dd className="mt-1 text-xs leading-snug text-ink-dim">{f.label}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul className="mt-5 flex flex-wrap gap-1.5">
+          {p.tags.map((tag) => (
+            <li key={tag} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-dim">
+              {tag}
+            </li>
+          ))}
+        </ul>
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-7 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
+        >
+          {p.repo} ↗
+        </a>
+      </Reveal>
+      <Reveal delay={0.1} className={flip ? "lg:order-1" : ""}>
+        <BrowserFrame hint={hint} shots={shots} project={project} aspect={aspect} parallax={parallax} />
+      </Reveal>
+    </div>
+  );
+}
+
+function BrowserFrame({
+  hint,
+  shots,
+  project,
+  aspect,
+  parallax,
+}: {
+  hint: string;
+  shots: Shot[];
+  project: string;
+  aspect: string;
+  parallax: boolean;
+}) {
   const [tab, setTab] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0.2, 0.8], ["0%", "-18%"]);
+  const y = useTransform(scrollYProgress, [0.2, 0.8], parallax ? ["0%", "-18%"] : ["0%", "0%"]);
   return (
     <figure ref={ref}>
       <div className="overflow-hidden rounded-2xl border border-line bg-bg-soft shadow-xl shadow-black/5 dark:shadow-black/40">
@@ -423,7 +480,7 @@ function BrowserFrame({ hint }: { hint: string }) {
             <span className="size-2.5 rounded-full bg-ink-faint/30" />
           </div>
           <div className="flex gap-1" role="tablist">
-            {SHOTS.map((s, i) => (
+            {shots.map((s, i) => (
               <button
                 key={s.label}
                 role="tab"
@@ -438,12 +495,12 @@ function BrowserFrame({ hint }: { hint: string }) {
             ))}
           </div>
         </div>
-        <div className="relative aspect-[16/11] overflow-hidden bg-white">
+        <div className={`relative ${aspect} overflow-hidden bg-white`}>
           <AnimatePresence initial={false}>
             <motion.img
-              key={SHOTS[tab].src}
-              src={SHOTS[tab].src}
-              alt={`${SHOTS[tab].label} dashboard of the Fraud AI Lakehouse project`}
+              key={shots[tab].src}
+              src={shots[tab].src}
+              alt={`${shots[tab].label} page of the ${project} project`}
               style={{ y }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
