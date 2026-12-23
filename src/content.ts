@@ -76,6 +76,7 @@ export const content = {
         ],
         tags: ["Snowflake Cortex", "dbt", "SCD2", "Fabric Mirroring", "Direct Lake", "Power BI", "LightGBM", "fabric-cicd"],
         repo: "View on GitHub",
+        live: { label: "Open the report", href: "/reports/retail-ai-lakehouse.html" },
         hint: "Power BI report on a Direct Lake model",
       },
       browserHint: "Risk Intelligence report on Unity Catalog tables",
