@@ -362,18 +362,19 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
 
 /* ───────────────────────── work ───────────────────────── */
 
-type Shot = { src: string; label: string };
+/** A screenshot in both themes: the frame shows the one that matches the site's theme. */
+type Shot = { light: string; dark: string; label: string };
 
 const FRAUD_SHOTS: Shot[] = [
-  { src: "/img/04-dashboard.png", label: "Overview" },
-  { src: "/img/07-dashboard-llm.png", label: "LLM triage" },
+  { light: "/img/fraud-overview-light.png", dark: "/img/fraud-overview-dark.png", label: "Overview" },
+  { light: "/img/fraud-llm-light.png", dark: "/img/fraud-llm-dark.png", label: "LLM triage" },
 ];
 
 const RETAIL_SHOTS: Shot[] = [
-  { src: "/img/retail-sales.png?v=4", label: "Sales" },
-  { src: "/img/retail-forecast.png?v=4", label: "Forecast" },
-  { src: "/img/retail-reviews.png?v=4", label: "Reviews" },
-  { src: "/img/retail-loyalty.png?v=4", label: "Loyalty" },
+  { light: "/img/retail-sales-light.png", dark: "/img/retail-sales.png?v=4", label: "Sales" },
+  { light: "/img/retail-forecast-light.png", dark: "/img/retail-forecast.png?v=4", label: "Forecast" },
+  { light: "/img/retail-reviews-light.png", dark: "/img/retail-reviews.png?v=4", label: "Reviews" },
+  { light: "/img/retail-loyalty-light.png", dark: "/img/retail-loyalty.png?v=4", label: "Loyalty" },
 ];
 
 type Project = {
@@ -511,19 +512,28 @@ function BrowserFrame({
             ))}
           </div>
         </div>
-        <div className={`relative ${aspect} overflow-hidden bg-white`}>
+        <div className={`relative ${aspect} overflow-hidden bg-[#f5f6f8] dark:bg-[#101214]`}>
           <AnimatePresence initial={false}>
-            <motion.img
-              key={shots[tab].src}
-              src={shots[tab].src}
-              alt={`${shots[tab].label} page of the ${project} project`}
+            <motion.div
+              key={shots[tab].label}
               style={{ y }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="absolute inset-x-0 top-0 w-full"
-            />
+              className="absolute inset-x-0 top-0"
+            >
+              <img
+                src={shots[tab].light}
+                alt={`${shots[tab].label} page of the ${project} project`}
+                className="w-full dark:hidden"
+              />
+              <img
+                src={shots[tab].dark}
+                alt={`${shots[tab].label} page of the ${project} project`}
+                className="hidden w-full dark:block"
+              />
+            </motion.div>
           </AnimatePresence>
         </div>
       </div>
