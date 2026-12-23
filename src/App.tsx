@@ -390,7 +390,7 @@ function Work({ t }: { t: Content }) {
           shots={RETAIL_SHOTS}
           hint={t.work.p2.hint}
           project="Retail AI Lakehouse"
-          aspect="aspect-[1128/636]"
+          aspect="aspect-[1122/840]"
           flip
         />
       </div>
