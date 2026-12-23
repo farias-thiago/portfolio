@@ -355,10 +355,10 @@ const FRAUD_SHOTS: Shot[] = [
 ];
 
 const RETAIL_SHOTS: Shot[] = [
-  { src: "/img/retail-sales.png?v=3", label: "Sales" },
-  { src: "/img/retail-forecast.png?v=3", label: "Forecast" },
-  { src: "/img/retail-reviews.png?v=3", label: "Reviews" },
-  { src: "/img/retail-loyalty.png?v=3", label: "Loyalty" },
+  { src: "/img/retail-sales.png?v=4", label: "Sales" },
+  { src: "/img/retail-forecast.png?v=4", label: "Forecast" },
+  { src: "/img/retail-reviews.png?v=4", label: "Reviews" },
+  { src: "/img/retail-loyalty.png?v=4", label: "Loyalty" },
 ];
 
 type Project = {
