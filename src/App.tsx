@@ -73,48 +73,63 @@ function Nav(props: {
 }) {
   const { t, dark, setDark } = props;
   const active = useActiveSection();
-  const pill = "rounded-full border border-line bg-bg/80 shadow-sm backdrop-blur-md";
   return (
-    <header className="fixed inset-x-0 top-3 z-50 flex justify-center gap-2 px-3">
-      <nav className={`${pill} flex items-center p-1`} aria-label="Sections">
-        {SECTIONS.map((id) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            className={`relative rounded-full px-2.5 py-1.5 text-[12.5px] transition-colors sm:px-3.5 sm:text-[13px] ${
-              active === id ? "text-bg" : "text-ink-dim hover:text-ink"
-            } ${id === "stack" || id === "home" ? "hidden sm:block" : ""}`}
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
+      <a
+        href={t.announce.href}
+        className="block border-b border-line bg-bg-soft/60 px-4 py-2 text-center text-[12px] text-ink-dim transition-colors hover:text-ink"
+      >
+        <span className="text-accent">✦</span> <span className="sm:hidden">{t.announce.short}</span>
+        <span className="hidden sm:inline">{t.announce.text}</span>{" "}
+        <span className="hidden underline decoration-line underline-offset-4 sm:inline">{t.announce.cta}</span>
+      </a>
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 sm:px-8">
+        <a href="#home" className="flex items-center gap-2.5" aria-label="thiagofarias.dev, back to top">
+          <img src="/img/thiago.jpg" alt="" className="size-7 rounded-full border border-line object-cover" />
+          <span className="text-[15px] font-medium tracking-[-0.01em] text-ink">
+            thiagofarias<span className="text-accent">.dev</span>
+          </span>
+        </a>
+        <div className="flex items-center gap-1">
+          <nav className="flex items-center" aria-label="Sections">
+            {SECTIONS.filter((id) => id !== "home").map((id) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={`relative rounded-full px-2.5 py-1.5 text-[13px] transition-colors sm:px-3 ${
+                  active === id ? "text-ink" : "text-ink-dim hover:text-ink"
+                } ${id === "stack" || id === "experience" ? "hidden sm:block" : ""}`}
+              >
+                {active === id && (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-0 rounded-full bg-bg-soft"
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  />
+                )}
+                <span className="relative">{t.nav[id]}</span>
+              </a>
+            ))}
+          </nav>
+          <button
+            onClick={() => setDark(!dark)}
+            aria-label={dark ? t.themeLight : t.themeDark}
+            title={dark ? t.themeLight : t.themeDark}
+            className="grid size-8 place-items-center rounded-full text-ink-dim transition-colors hover:bg-bg-soft hover:text-ink"
           >
-            {active === id && (
+            <AnimatePresence mode="wait" initial={false}>
               <motion.span
-                layoutId="nav-active"
-                className="absolute inset-0 rounded-full bg-ink"
-                transition={{ type: "spring", stiffness: 400, damping: 34 }}
-              />
-            )}
-            <span className="relative">{t.nav[id]}</span>
-          </a>
-        ))}
-      </nav>
-      <div className={`${pill} flex items-center p-1`}>
-        <button
-          onClick={() => setDark(!dark)}
-          aria-label={dark ? t.themeLight : t.themeDark}
-          title={dark ? t.themeLight : t.themeDark}
-          className="grid size-8 place-items-center rounded-full text-ink-dim transition-colors hover:bg-bg-soft hover:text-ink"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={dark ? "sun" : "moon"}
-              initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {dark ? <SunIcon /> : <MoonIcon />}
-            </motion.span>
-          </AnimatePresence>
-        </button>
+                key={dark ? "sun" : "moon"}
+                initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                {dark ? <SunIcon /> : <MoonIcon />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -146,7 +161,7 @@ const rise = {
 
 function Hero({ t }: { t: Content }) {
   return (
-    <section id="home" className="flex min-h-[100svh] flex-col justify-center pb-10 pt-28">
+    <section id="home" className="flex min-h-[100svh] flex-col justify-center pb-10 pt-36">
       <motion.div
         initial="hidden"
         animate="show"
