@@ -75,7 +75,7 @@ export const content = {
         ],
         tags: ["Snowflake Cortex", "dbt", "SCD2", "Fabric Mirroring", "Direct Lake", "Power BI", "LightGBM", "fabric-cicd"],
         repo: "View on GitHub",
-        hint: "Power BI report generated as code (PBIR), on a Direct Lake model",
+        hint: "Power BI report on a Direct Lake model",
       },
       browserHint: "Dashboards built as code in the project",
     },
