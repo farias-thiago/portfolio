@@ -358,9 +358,9 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
 type Shot = { light: string; dark: string; label: string };
 
 const FRAUD_SHOTS: Shot[] = [
-  { light: "/img/fraud-ri-overview-light.png?v=3", dark: "/img/fraud-ri-overview-dark.png?v=3", label: "Overview" },
-  { light: "/img/fraud-ri-triage-light.png?v=3", dark: "/img/fraud-ri-triage-dark.png?v=3", label: "LLM triage" },
-  { light: "/img/fraud-ri-guide-light.png?v=3", dark: "/img/fraud-ri-guide-dark.png?v=3", label: "Guide" },
+  { light: "/img/fraud-ri-overview-light.png?v=4", dark: "/img/fraud-ri-overview-dark.png?v=4", label: "Overview" },
+  { light: "/img/fraud-ri-triage-light.png?v=4", dark: "/img/fraud-ri-triage-dark.png?v=4", label: "LLM triage" },
+  { light: "/img/fraud-ri-guide-light.png?v=4", dark: "/img/fraud-ri-guide-dark.png?v=4", label: "Guide" },
 ];
 
 const RETAIL_SHOTS: Shot[] = [
