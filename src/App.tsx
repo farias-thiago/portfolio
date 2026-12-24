@@ -76,9 +76,14 @@ function Nav(props: {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 sm:px-8">
-        <a href="#home" className="flex items-center gap-2.5" aria-label="thiagofarias.dev, back to top">
-          <img src="/img/avatar.jpg" alt="" className="size-7 rounded-full border border-line object-cover" />
-          <span className="text-[15px] font-medium tracking-[-0.01em] text-ink">
+        <a href="#home" className="group flex items-center gap-2.5" aria-label="thiagofarias.dev, back to top">
+          {/* hover: the photo pops (spring overshoot) and grows; the name slides to make room */}
+          <img
+            src="/img/avatar.jpg"
+            alt=""
+            className="relative z-10 size-7 rounded-full border border-line object-cover transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.6] group-hover:shadow-lg group-focus-visible:scale-[1.6] motion-reduce:transition-none"
+          />
+          <span className="text-[15px] font-medium tracking-[-0.01em] text-ink transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:translate-x-2 group-focus-visible:translate-x-2 motion-reduce:transition-none">
             thiagofarias<span className="text-accent">.dev</span>
           </span>
         </a>
