@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* the published reports are large minified pages with their own CSS: scanning them for classes stalls the build */
+@source not "../public/reports";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
