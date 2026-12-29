@@ -4,7 +4,7 @@ export const links = {
   github: "https://github.com/farias-thiago",
   fraudRepo: "https://github.com/farias-thiago/fraud-ai-lakehouse",
   retailRepo: "https://github.com/farias-thiago/retail-ai-lakehouse",
-  cv: "/cv/thiago-farias-cv.pdf",
+  cv: "/cv/thiago-farias-cv.pdf?v=20261229",
 };
 
 type Job = {
