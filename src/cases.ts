@@ -186,7 +186,7 @@ export const FRAUD: Case = {
 export const RETAIL: Case = {
   slug: "retail-ai-lakehouse",
   name: "Retail AI Lakehouse",
-  kicker: "Case study · Snowflake + Microsoft Fabric",
+  kicker: "Case study · Microsoft Fabric + Snowflake",
   pitch:
     "Daily batches of 2.1 million order lines land in Snowflake, dbt builds SCD Type 2 history that stays correct when changes arrive late or twice, two Cortex AI steps run inside the pipeline, and the governed tables are mirrored into Fabric for forecasting and Power BI.",
   tags: ["Snowflake", "dbt", "Cortex AI", "Microsoft Fabric", "Direct Lake", "Power BI", "fabric-cicd"],
@@ -433,4 +433,4 @@ export const MOBILITY: Case = {
   ],
 };
 
-export const CASES = [MOBILITY, FRAUD, RETAIL];
+export const CASES = [RETAIL, FRAUD, MOBILITY];

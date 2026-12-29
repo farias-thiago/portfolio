@@ -431,15 +431,15 @@ function Work({ t }: { t: Content }) {
   return (
     <section id="work" className="py-16">
       <SectionTitle n="01" title={t.work.title} />
-      {/* the streaming project first: the most data-engineering of the three */}
+      {/* by platform: Microsoft Fabric, Databricks, then the open-source stack */}
       <ProjectCard
-        p={t.work.p3}
-        href={links.mobilityRepo}
-        cs={MOBILITY}
-        shots={MOBILITY_SHOTS}
-        hint={t.work.p3.hint}
-        project="Mobility Streaming Lakehouse"
-        aspect="aspect-[16/11]"
+        p={t.work.p2}
+        href={links.retailRepo}
+        cs={RETAIL}
+        shots={RETAIL_SHOTS}
+        hint={t.work.p2.hint}
+        project="Retail AI Lakehouse"
+        aspect="aspect-[1122/840]"
         parallax
       />
       <div className="mt-24">
@@ -456,13 +456,13 @@ function Work({ t }: { t: Content }) {
       </div>
       <div className="mt-24">
         <ProjectCard
-          p={t.work.p2}
-          href={links.retailRepo}
-          cs={RETAIL}
-          shots={RETAIL_SHOTS}
-          hint={t.work.p2.hint}
-          project="Retail AI Lakehouse"
-          aspect="aspect-[1122/840]"
+          p={t.work.p3}
+          href={links.mobilityRepo}
+          cs={MOBILITY}
+          shots={MOBILITY_SHOTS}
+          hint={t.work.p3.hint}
+          project="Mobility Streaming Lakehouse"
+          aspect="aspect-[16/11]"
         />
       </div>
     </section>

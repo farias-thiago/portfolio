@@ -54,7 +54,7 @@ export const content = {
     work: {
       title: "Selected work",
       p1: {
-        kicker: "Open source · Databricks",
+        kicker: "Databricks",
         name: "Fraud AI Lakehouse",
         desc: "An end-to-end fraud platform on 6.3 million public transactions. A LightGBM model scores every transaction inside a declarative pipeline, an LLM triages the riskiest alerts and reads disputes in four languages, and an evaluation gate blocks any prompt change that lets more fraud through.",
         facts: [
@@ -67,7 +67,7 @@ export const content = {
         live: { label: "Open the report", href: "/reports/fraud-risk-intelligence.html" },
       },
       p2: {
-        kicker: "Open source · Snowflake + Microsoft Fabric",
+        kicker: "Microsoft Fabric · Snowflake",
         name: "Retail AI Lakehouse",
         desc: "A retail platform across Snowflake and Microsoft Fabric on 2.1 million public order lines. dbt keeps SCD Type 2 history right when changes arrive late or out of order, Snowflake Cortex resolves messy loyalty sign-ups and reads reviews in four languages inside the pipeline, and the governed tables are mirrored into Fabric for a demand forecast and a Direct Lake Power BI report.",
         facts: [
@@ -81,7 +81,7 @@ export const content = {
         hint: "Power BI report on a Direct Lake model",
       },
       p3: {
-        kicker: "Open source · Flink + Iceberg on AWS",
+        kicker: "Open-source stack · AWS",
         name: "Mobility Streaming Lakehouse",
         desc: "A streaming lakehouse on real NYC taxi trips, replayed with known faults. Apache Flink writes them exactly once into Apache Iceberg through crashes and savepoints, a second Flink job scores every zone's demand for anomalies inside the stream, Airflow reconciles and maintains the tables, and Terraform runs the same jobs on S3, Glue and Athena.",
         facts: [
