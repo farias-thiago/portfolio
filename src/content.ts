@@ -84,18 +84,18 @@ export const content = {
         facts: [
           { value: "98.9%", label: "of loyalty sign-ups resolved, with 0 wrong links" },
           { value: "99.4%", label: "review aspect F1, vs 61.9% for Cortex AI_SENTIMENT" },
-          { value: "12.5%", label: "forecast error 8 weeks ahead, vs 26.8% seasonal naive" },
+          { value: "53%", label: "less forecast error 8 weeks ahead than a seasonal naive (12.5% vs 26.8%)" },
         ],
         tags: ["Snowflake Cortex", "dbt", "SCD2", "Fabric Mirroring", "Direct Lake", "Power BI", "LightGBM", "fabric-cicd"],
         card: {
           kicker: "26-week holdout",
-          big: "12.5%",
-          result: "Demand forecast WAPE",
+          big: "53%",
+          result: "Less demand forecast error",
           bars: [
             { label: "Seasonal naive", value: 26.8, display: "26.8%" },
             { label: "LightGBM", value: 12.5, display: "12.5%", ours: true },
           ],
-          foot: "8-week horizon · lower is better",
+          foot: "WAPE, 8-week horizon · lower is better",
         },
         repo: "GitHub",
         live: { label: "Report", href: "/reports/retail-ai-lakehouse.html" },
@@ -106,14 +106,14 @@ export const content = {
         desc: "A Flink and Iceberg platform that streams real NYC taxi trips exactly once through crashes, scores zone demand for anomalies inside the stream and runs the same jobs on AWS.",
         facts: [
           { value: "0", label: "events lost or duplicated through two crashes" },
-          { value: "58.6%", label: "anomaly F1 in the stream, vs 30.3% best baseline" },
+          { value: "1.9×", label: "the best baseline's anomaly F1, scored in the stream (58.6% vs 30.3%)" },
           { value: "20k/s", label: "sustained, with p95 freshness of 28 s" },
         ],
         tags: ["Apache Flink", "Apache Iceberg", "Redpanda", "Airflow", "Trino", "Athena", "Terraform", "Grafana"],
         card: {
           kicker: "October holdout",
-          big: "58.6%",
-          result: "Anomaly F1 in the stream",
+          big: "1.9×",
+          result: "The best baseline's anomaly F1",
           bars: [
             { label: "Best baseline", value: 30.3, display: "30.3%" },
             { label: "Seasonal z-score", value: 58.6, display: "58.6%", ours: true },

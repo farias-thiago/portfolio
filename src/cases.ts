@@ -265,13 +265,13 @@ export const RETAIL: Case = {
     { value: "0", label: "differences over 673 files and 3,184,487 rows reconciled" },
     { value: "0", label: "mismatches between the SCD2 history and the generated truth" },
     { value: "98.9%", label: "of loyalty sign-ups resolved to the right customer, 0 wrong links" },
-    { value: "12.5%", label: "forecast WAPE, against 26.8% for a seasonal naive" },
+    { value: "53%", label: "less forecast error than a seasonal naive: 12.5% WAPE against 26.8%" },
   ],
   hero: {
     kicker: "26-week holdout · 8-week horizon",
-    big: "12.5%",
-    title: "Demand forecast error.",
-    label: "WAPE · lower is better",
+    big: "53%",
+    title: "Less demand forecast error.",
+    label: "LightGBM vs. seasonal naive · WAPE, lower is better",
     bars: [
       { label: "Seasonal naive", value: 26.8, display: "26.8%" },
       { label: "4-week moving average", value: 26.3, display: "26.3%" },
@@ -431,15 +431,15 @@ export const MOBILITY: Case = {
   report: "/reports/mobility-stream-reliability.html",
   proof: [
     { value: "0", label: "events lost or duplicated through two TaskManager kills and a savepoint mid-stream" },
-    { value: "58.6%", label: "anomaly F1 on the October holdout, vs 30.3% for the best baseline" },
+    { value: "1.9×", label: "the best baseline's anomaly F1 on the October holdout: 58.6% against 30.3%" },
     { value: "20k/s", label: "sustained, with p95 freshness of 28 s from Kafka to queryable in Iceberg" },
     { value: "9 of 9", label: "checks equal in Athena and Trino over the same files on S3" },
   ],
   hero: {
     kicker: "October holdout · 300 injected anomalies",
-    big: "58.6%",
-    title: "Anomaly F1 in the stream.",
-    label: "F1 · higher is better",
+    big: "1.9×",
+    title: "The best baseline's anomaly F1.",
+    label: "Seasonal z-score vs. static band · F1, higher is better",
     bars: [
       { label: "Rolling z-score, 24 h", value: 23.0, display: "23.0%" },
       { label: "Static band per zone", value: 30.3, display: "30.3%" },
