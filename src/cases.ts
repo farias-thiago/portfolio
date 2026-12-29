@@ -433,4 +433,4 @@ export const MOBILITY: Case = {
   ],
 };
 
-export const CASES = [FRAUD, RETAIL, MOBILITY];
+export const CASES = [MOBILITY, FRAUD, RETAIL];

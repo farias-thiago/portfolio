@@ -431,16 +431,29 @@ function Work({ t }: { t: Content }) {
   return (
     <section id="work" className="py-16">
       <SectionTitle n="01" title={t.work.title} />
+      {/* the streaming project first: the most data-engineering of the three */}
       <ProjectCard
-        p={t.work.p1}
-        href={links.fraudRepo}
-        cs={FRAUD}
-        shots={FRAUD_SHOTS}
-        hint={t.work.browserHint}
-        project="Fraud AI Lakehouse"
+        p={t.work.p3}
+        href={links.mobilityRepo}
+        cs={MOBILITY}
+        shots={MOBILITY_SHOTS}
+        hint={t.work.p3.hint}
+        project="Mobility Streaming Lakehouse"
         aspect="aspect-[16/11]"
         parallax
       />
+      <div className="mt-24">
+        <ProjectCard
+          p={t.work.p1}
+          href={links.fraudRepo}
+          cs={FRAUD}
+          shots={FRAUD_SHOTS}
+          hint={t.work.browserHint}
+          project="Fraud AI Lakehouse"
+          aspect="aspect-[16/11]"
+          flip
+        />
+      </div>
       <div className="mt-24">
         <ProjectCard
           p={t.work.p2}
@@ -450,18 +463,6 @@ function Work({ t }: { t: Content }) {
           hint={t.work.p2.hint}
           project="Retail AI Lakehouse"
           aspect="aspect-[1122/840]"
-          flip
-        />
-      </div>
-      <div className="mt-24">
-        <ProjectCard
-          p={t.work.p3}
-          href={links.mobilityRepo}
-          cs={MOBILITY}
-          shots={MOBILITY_SHOTS}
-          hint={t.work.p3.hint}
-          project="Mobility Streaming Lakehouse"
-          aspect="aspect-[16/11]"
         />
       </div>
     </section>
