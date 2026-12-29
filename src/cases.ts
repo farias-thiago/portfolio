@@ -57,7 +57,8 @@ export type Finding = { title: string; before: string; after: string; cap: strin
 export type Step = { name: string; text: string; proof: string };
 
 /** A report page screenshot in both themes. */
-export type Shot = { light: string; dark: string; label: string };
+/** `page` is the report page it shows: the live report opens there (?page=). */
+export type Shot = { light: string; dark: string; label: string; page: string };
 
 export type Case = {
   slug: string;
@@ -117,9 +118,9 @@ export const FRAUD: Case = {
   findingsTitle: "Four things that went wrong, and what they taught me",
   start: "model",
   shots: [
-    { light: "/img/fraud-ri-overview-light.png?v=5", dark: "/img/fraud-ri-overview-dark.png?v=5", label: "Fraud detection" },
-    { light: "/img/fraud-ri-triage-light.png?v=5", dark: "/img/fraud-ri-triage-dark.png?v=5", label: "LLM triage" },
-    { light: "/img/fraud-ri-guide-light.png?v=5", dark: "/img/fraud-ri-guide-dark.png?v=5", label: "Information and rules" },
+    { light: "/img/fraud-ri-overview-light.png?v=5", dark: "/img/fraud-ri-overview-dark.png?v=5", label: "Fraud detection", page: "overview" },
+    { light: "/img/fraud-ri-triage-light.png?v=5", dark: "/img/fraud-ri-triage-dark.png?v=5", label: "LLM triage", page: "triage" },
+    { light: "/img/fraud-ri-guide-light.png?v=5", dark: "/img/fraud-ri-guide-dark.png?v=5", label: "Information and rules", page: "guide" },
   ],
   columns: ["Sources", "Landing", "Bronze · Silver", "Features · ML", "LLM", "Serve"],
   nodes: [
@@ -283,11 +284,12 @@ export const RETAIL: Case = {
   findingsTitle: "Four problems I only found by measuring",
   start: "core",
   shots: [
-    { light: "/img/retail-sales-light.png?v=2", dark: "/img/retail-sales.png?v=5", label: "Sales" },
-    { light: "/img/retail-forecast-light.png?v=2", dark: "/img/retail-forecast.png?v=5", label: "Forecast" },
-    { light: "/img/retail-reviews-light.png?v=2", dark: "/img/retail-reviews.png?v=5", label: "Reviews" },
-    { light: "/img/retail-loyalty-light.png?v=2", dark: "/img/retail-loyalty.png?v=5", label: "Loyalty" },
-    { light: "/img/retail-guide-light.png", dark: "/img/retail-guide.png", label: "Information and rules" },
+    { light: "/img/retail-sales-light.png?v=2", dark: "/img/retail-sales.png?v=5", label: "Sales", page: "sales" },
+    { light: "/img/retail-forecast-light.png?v=2", dark: "/img/retail-forecast.png?v=5", label: "Forecast", page: "forecast" },
+    { light: "/img/retail-reviews-light.png?v=2", dark: "/img/retail-reviews.png?v=5", label: "Reviews", page: "reviews" },
+    { light: "/img/retail-loyalty-light.png?v=2", dark: "/img/retail-loyalty.png?v=5", label: "Loyalty", page: "loyalty" },
+    { light: "/img/retail-health-light.png", dark: "/img/retail-health.png", label: "Pipeline health", page: "health" },
+    { light: "/img/retail-guide-light.png", dark: "/img/retail-guide.png", label: "Information and rules", page: "guide" },
   ],
   lateChangeDemo: true,
   columns: ["Sources", "Snowflake raw", "dbt core", "Cortex AI", "Publish", "Microsoft Fabric"],
@@ -450,10 +452,10 @@ export const MOBILITY: Case = {
   findingsTitle: "Four things the tests caught, and the fix for each",
   start: "score",
   shots: [
-    { light: "/img/mobility-anomalies-light.png", dark: "/img/mobility-anomalies-dark.png", label: "Anomalies" },
-    { light: "/img/mobility-correctness-light.png", dark: "/img/mobility-correctness-dark.png", label: "Correctness" },
-    { light: "/img/mobility-performance-light.png", dark: "/img/mobility-performance-dark.png", label: "Performance" },
-    { light: "/img/mobility-guide-light.png", dark: "/img/mobility-guide-dark.png", label: "Information and rules" },
+    { light: "/img/mobility-anomalies-light.png", dark: "/img/mobility-anomalies-dark.png", label: "Anomalies", page: "anomalies" },
+    { light: "/img/mobility-correctness-light.png", dark: "/img/mobility-correctness-dark.png", label: "Correctness", page: "correctness" },
+    { light: "/img/mobility-performance-light.png", dark: "/img/mobility-performance-dark.png", label: "Performance", page: "performance" },
+    { light: "/img/mobility-guide-light.png", dark: "/img/mobility-guide-dark.png", label: "Information and rules", page: "guide" },
   ],
   columns: ["Replay", "Redpanda", "Flink", "Iceberg · Postgres", "Airflow", "Serve"],
   nodes: [

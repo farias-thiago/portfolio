@@ -289,16 +289,15 @@ function AiRow({ a }: { a: AiStep }) {
 
 function Report({ c }: { c: Case }) {
   const [tab, setTab] = useState(0);
-  const dialog = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const shot = c.shots[tab];
-  const open = () => dialog.current?.showModal();
-  const img = (cls: string) => (
-    <>
-      <img src={shot.light} alt={`${shot.label} page of the report`} className={`${cls} dark:hidden`} />
-      <img src={shot.dark} alt={`${shot.label} page of the report`} className={`${cls} hidden dark:block`} />
-    </>
-  );
+  // the live report, on the page this tab shows and in the theme the visitor is using here
+  const href = () => {
+    const q = new URLSearchParams({ page: shot.page });
+    if (!document.documentElement.classList.contains("dark")) q.set("theme", "light");
+    return `${c.report}?${q}`;
+  };
+  const open = (e: React.MouseEvent<HTMLAnchorElement>) => (e.currentTarget.href = href());
   return (
     <>
       <div className="cs-tabs" role="tablist">
@@ -317,26 +316,17 @@ function Report({ c }: { c: Case }) {
         ))}
       </div>
       <div className="cs-shot">
-        <div ref={scroller} tabIndex={0} aria-label="Report screenshot, scrollable" onClick={open}>
-          {img("")}
+        <div ref={scroller}>
+          <a href={`${c.report}?page=${shot.page}`} target="_blank" rel="noreferrer" onClick={open}
+             aria-label={`Open the ${shot.label} page of the interactive report in a new tab`}>
+            <img src={shot.light} alt={`${shot.label} page of the report`} className="dark:hidden" />
+            <img src={shot.dark} alt={`${shot.label} page of the report`} className="hidden dark:block" />
+          </a>
         </div>
       </div>
-      <button type="button" className="cs-expand" onClick={open}>
-        Expand report preview ↗
-      </button>
-      <dialog
-        ref={dialog}
-        className="cs-dialog"
-        aria-label="Expanded report preview"
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current?.close();
-        }}
-      >
-        <button type="button" onClick={() => dialog.current?.close()}>
-          Close ×
-        </button>
-        {img("")}
-      </dialog>
+      <a className="cs-expand" href={`${c.report}?page=${shot.page}`} target="_blank" rel="noreferrer" onClick={open}>
+        Open this page in the interactive report ↗
+      </a>
     </>
   );
 }
