@@ -10,8 +10,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { content, links, type Content } from "./content";
-import { Architecture } from "./Arch";
-import { CASES, FRAUD, MOBILITY, RETAIL, type Case } from "./cases";
+import { CASES, CASE_SECTIONS, FRAUD, MOBILITY, RETAIL, type Bar, type Case } from "./cases";
 import { CaseStudy } from "./CaseStudy";
 
 const YEAR = new Date().getFullYear();
@@ -42,37 +41,26 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Nav t={t} dark={dark} setDark={setDark} base={cs ? "/" : ""} />
-      <main className="mx-auto max-w-5xl px-5 sm:px-8">
-        {cs ? (
-          <CaseStudy
-            c={cs}
-            shots={
-              <BrowserFrame
-                hint={cs === FRAUD ? t.work.browserHint : cs === RETAIL ? t.work.p2.hint : t.work.p3.hint}
-                shots={cs === FRAUD ? FRAUD_SHOTS : cs === RETAIL ? RETAIL_SHOTS : MOBILITY_SHOTS}
-                project={cs.name}
-                aspect={cs === RETAIL ? "aspect-[1122/840]" : "aspect-[16/11]"}
-                parallax={false}
-              />
-            }
-          />
-        ) : (
-          <>
+      {cs ? (
+        <CaseStudy c={cs} />
+      ) : (
+        <>
+          <main className="mx-auto max-w-5xl px-5 sm:px-8">
             <Hero t={t} />
             <Bio text={t.bio} />
             <Work t={t} />
             <Experience t={t} />
             <Stack t={t} />
             <Contact t={t} />
-          </>
-        )}
-      </main>
-      <footer className="mx-auto max-w-5xl px-5 pb-10 pt-6 font-mono text-xs text-ink-faint sm:px-8">
-        <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-6">
-          <span>© {YEAR} Thiago Farias</span>
-          <span>{t.footer}</span>
-        </div>
-      </footer>
+          </main>
+          <footer className="mx-auto max-w-5xl px-5 pb-10 pt-6 font-mono text-xs text-ink-faint sm:px-8">
+            <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-6">
+              <span>© {YEAR} Thiago Farias</span>
+              <span>{t.footer}</span>
+            </div>
+          </footer>
+        </>
+      )}
     </MotionConfig>
   );
 }
@@ -122,7 +110,19 @@ function Nav(props: {
         </a>
         <div className="flex items-center gap-1">
           <nav className="flex items-center" aria-label="Sections">
-            {SECTIONS.filter((id) => id !== "home").map((id) => (
+            {base ? (
+              <div className="hidden items-center sm:flex">
+                {CASE_SECTIONS.map(([id, label]) => (
+                  <a
+                    key={id}
+                    href={`#${id}`}
+                    className="shrink-0 rounded-full px-2.5 py-1.5 text-[13px] text-ink-dim transition-colors hover:text-ink sm:px-3"
+                  >
+                    {label}
+                  </a>
+                ))}
+              </div>
+            ) : SECTIONS.filter((id) => id !== "home").map((id) => (
               <a
                 key={id}
                 href={`${base}#${id}`}
@@ -392,30 +392,6 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
 
 /* ───────────────────────── work ───────────────────────── */
 
-/** A screenshot in both themes: the frame shows the one that matches the site's theme. */
-type Shot = { light: string; dark: string; label: string };
-
-const FRAUD_SHOTS: Shot[] = [
-  { light: "/img/fraud-ri-overview-light.png?v=5", dark: "/img/fraud-ri-overview-dark.png?v=5", label: "Overview" },
-  { light: "/img/fraud-ri-triage-light.png?v=5", dark: "/img/fraud-ri-triage-dark.png?v=5", label: "LLM triage" },
-  { light: "/img/fraud-ri-guide-light.png?v=5", dark: "/img/fraud-ri-guide-dark.png?v=5", label: "Guide" },
-];
-
-const RETAIL_SHOTS: Shot[] = [
-  { light: "/img/retail-sales-light.png?v=2", dark: "/img/retail-sales.png?v=5", label: "Sales" },
-  { light: "/img/retail-forecast-light.png?v=2", dark: "/img/retail-forecast.png?v=5", label: "Forecast" },
-  { light: "/img/retail-reviews-light.png?v=2", dark: "/img/retail-reviews.png?v=5", label: "Reviews" },
-  { light: "/img/retail-loyalty-light.png?v=2", dark: "/img/retail-loyalty.png?v=5", label: "Loyalty" },
-  { light: "/img/retail-guide-light.png", dark: "/img/retail-guide.png", label: "Guide" },
-];
-
-const MOBILITY_SHOTS: Shot[] = [
-  { light: "/img/mobility-anomalies-light.png", dark: "/img/mobility-anomalies-dark.png", label: "Anomalies" },
-  { light: "/img/mobility-correctness-light.png", dark: "/img/mobility-correctness-dark.png", label: "Correctness" },
-  { light: "/img/mobility-performance-light.png", dark: "/img/mobility-performance-dark.png", label: "Performance" },
-  { light: "/img/mobility-guide-light.png", dark: "/img/mobility-guide-dark.png", label: "Guide" },
-];
-
 type Project = {
   kicker: string;
   name: string;
@@ -423,6 +399,8 @@ type Project = {
   facts: { value: string; label: string }[];
   tags: string[];
   repo: string;
+  /** the headline result, as a card that opens the case study */
+  card: { kicker: string; big: string; result: string; bars: Bar[]; foot: string };
   /** A live page of the project, opened in the theme the visitor is using on this site. */
   live?: { label: string; href: string };
 };
@@ -431,206 +409,81 @@ function Work({ t }: { t: Content }) {
   return (
     <section id="work" className="py-16">
       <SectionTitle n="01" title={t.work.title} />
+      <p className="work-intro">{t.work.intro}</p>
       {/* by platform: Microsoft Fabric, Databricks, then the open-source stack */}
-      <ProjectCard
-        p={t.work.p2}
-        href={links.retailRepo}
-        cs={RETAIL}
-        shots={RETAIL_SHOTS}
-        hint={t.work.p2.hint}
-        project="Retail AI Lakehouse"
-        aspect="aspect-[1122/840]"
-        parallax
-      />
-      <div className="mt-24">
-        <ProjectCard
-          p={t.work.p1}
-          href={links.fraudRepo}
-          cs={FRAUD}
-          shots={FRAUD_SHOTS}
-          hint={t.work.browserHint}
-          project="Fraud AI Lakehouse"
-          aspect="aspect-[16/11]"
-          flip
-        />
-      </div>
-      <div className="mt-24">
-        <ProjectCard
-          p={t.work.p3}
-          href={links.mobilityRepo}
-          cs={MOBILITY}
-          shots={MOBILITY_SHOTS}
-          hint={t.work.p3.hint}
-          project="Mobility Streaming Lakehouse"
-          aspect="aspect-[16/11]"
-        />
-      </div>
+      <ProjectCard p={t.work.p2} href={links.retailRepo} cs={RETAIL} />
+      <ProjectCard p={t.work.p1} href={links.fraudRepo} cs={FRAUD} />
+      <ProjectCard p={t.work.p3} href={links.mobilityRepo} cs={MOBILITY} />
     </section>
   );
 }
 
-function ProjectCard({
-  p,
-  href,
-  cs,
-  shots,
-  hint,
-  project,
-  aspect,
-  parallax = false,
-  flip = false,
-}: {
-  p: Project;
-  href: string;
-  cs: Case;
-  shots: Shot[];
-  hint: string;
-  project: string;
-  aspect: string;
-  parallax?: boolean;
-  flip?: boolean;
-}) {
+function ProjectCard({ p, href, cs }: { p: Project; href: string; cs: Case }) {
+  const max = Math.max(...p.card.bars.map((b) => b.value));
   return (
-    <div className={`grid items-center gap-10 [&>*]:min-w-0 ${flip ? "lg:grid-cols-[1.1fr_1fr]" : "lg:grid-cols-[1fr_1.1fr]"}`}>
-      <Reveal className={flip ? "lg:order-2" : ""}>
-        <p className="font-mono text-xs text-ink-faint">{p.kicker}</p>
-        <h3 className="mt-2 text-4xl font-semibold tracking-[-0.03em]">{p.name}</h3>
-        <p className="mt-4 leading-relaxed text-ink-dim">{p.desc}</p>
-        <dl className="mt-6 grid gap-3 min-[480px]:grid-cols-3">
-          {p.facts.map((f) => (
-            <div key={f.label} className="rounded-xl border border-line bg-bg-soft p-3">
-              <dt className="text-lg font-semibold tracking-tight">{f.value}</dt>
-              <dd className="mt-1 text-xs leading-snug text-ink-dim">{f.label}</dd>
-            </div>
-          ))}
-        </dl>
-        <ul className="mt-5 flex flex-wrap gap-1.5">
-          {p.tags.map((tag) => (
-            <li key={tag} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-dim">
-              {tag}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <a
-            href={`/work/${cs.slug}`}
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
-          >
-            Read the case study →
-          </a>
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink transition-transform hover:-translate-y-0.5"
-          >
-            {p.repo} ↗
-          </a>
-          {p.live && (
-            <a
-              href={p.live.href}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => {
-                const light = !document.documentElement.classList.contains("dark");
-                e.currentTarget.href = p.live!.href + (light ? "?theme=light" : "");
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink transition-transform hover:-translate-y-0.5"
-            >
-              {p.live.label} ↗
+    <Reveal>
+      <article className="work-project">
+        <div className="work-copy">
+          <p className="work-kicker">{p.kicker}</p>
+          <h3>{p.name}</h3>
+          <p className="work-desc">{p.desc}</p>
+          <dl className="work-facts">
+            {p.facts.map((f) => (
+              <div key={f.label}>
+                <dt>{f.value}</dt>
+                <dd>{f.label}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="work-stack">{p.tags.join(" · ")}</p>
+          <div className="work-actions">
+            <a className="work-primary" href={`/work/${cs.slug}`}>
+              Read the case study →
             </a>
-          )}
-        </div>
-      </Reveal>
-      <Reveal delay={0.1} className={flip ? "lg:order-1" : ""}>
-        <BrowserFrame hint={hint} shots={shots} project={project} aspect={aspect} parallax={parallax} diagram={cs} />
-      </Reveal>
-    </div>
-  );
-}
-
-function BrowserFrame({
-  hint,
-  shots,
-  project,
-  aspect,
-  parallax,
-  diagram,
-}: {
-  hint: string;
-  shots: Shot[];
-  project: string;
-  aspect: string;
-  parallax: boolean;
-  /** when given, the first tab is the architecture, ahead of the report pages */
-  diagram?: Case;
-}) {
-  const offset = diagram ? 1 : 0;
-  const [tab, setTab] = useState(0);
-  const shot = shots[Math.max(tab - offset, 0)];
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0.2, 0.8], parallax ? ["0%", "-18%"] : ["0%", "0%"]);
-  return (
-    <figure ref={ref} className="min-w-0">
-      <div className="overflow-hidden rounded-2xl border border-line bg-bg-soft shadow-xl shadow-black/5 dark:shadow-black/40">
-        <div className="flex items-center gap-3 border-b border-line px-3 py-2">
-          <div className="flex gap-1.5" aria-hidden>
-            <span className="size-2.5 rounded-full bg-ink-faint/30" />
-            <span className="size-2.5 rounded-full bg-ink-faint/30" />
-            <span className="size-2.5 rounded-full bg-ink-faint/30" />
-          </div>
-          <div className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist">
-            {[...(diagram ? ["Architecture"] : []), ...shots.map((s) => s.label)].map((label, i) => (
-              <button
-                key={label}
-                role="tab"
-                aria-selected={tab === i}
-                onClick={() => setTab(i)}
-                className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors ${
-                  tab === i ? "bg-bg text-ink shadow-sm" : "text-ink-faint hover:text-ink"
-                }`}
+            <a href={href} target="_blank" rel="noreferrer">
+              {p.repo} ↗
+            </a>
+            {p.live && (
+              <a
+                href={p.live.href}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => {
+                  const light = !document.documentElement.classList.contains("dark");
+                  e.currentTarget.href = p.live!.href + (light ? "?theme=light" : "");
+                }}
               >
-                {label}
-              </button>
+                {p.live.label} ↗
+              </a>
+            )}
+          </div>
+        </div>
+        <a className="work-visual" href={`/work/${cs.slug}`} aria-label={`${p.name} case study: ${p.card.big} ${p.card.result}`}>
+          <span className="work-kicker">{p.card.kicker.toUpperCase()}</span>
+          <strong className="work-big">{p.card.big}</strong>
+          <span className="work-result">{p.card.result}</span>
+          <div className="work-bars">
+            {p.card.bars.map((b) => (
+              <div key={b.label} className={b.ours ? "win" : ""}>
+                <p>
+                  <span>{b.label}</span>
+                  <b>{b.display}</b>
+                </p>
+                <div className="work-track">
+                  <motion.i
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${(b.value / max) * 100}%` }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+              </div>
             ))}
           </div>
-        </div>
-        {diagram && tab === 0 ? (
-          <div className="bg-bg p-4">
-            <Architecture c={diagram} compact />
-          </div>
-        ) : (
-        <div className={`relative ${aspect} overflow-hidden bg-[#f5f6f8] dark:bg-[#101214]`}>
-          <AnimatePresence initial={false}>
-            <motion.div
-              key={shot.label}
-              style={{ y }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="absolute inset-x-0 top-0"
-            >
-              <img
-                src={shot.light}
-                alt={`${shot.label} page of the ${project} project`}
-                className="w-full dark:hidden"
-              />
-              <img
-                src={shot.dark}
-                alt={`${shot.label} page of the ${project} project`}
-                className="hidden w-full dark:block"
-              />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        )}
-      </div>
-      <figcaption className="mt-3 text-center font-mono text-[11px] text-ink-faint">
-        {diagram && tab === 0 ? "Architecture: hover a box to see what it does" : hint}
-      </figcaption>
-    </figure>
+          <span className="work-foot">{p.card.foot} ↗</span>
+        </a>
+      </article>
+    </Reveal>
   );
 }
 

@@ -1,171 +1,201 @@
-import { useState } from "react";
-import type { ArchNode, Case } from "./cases";
+import { useEffect, useRef, useState } from "react";
+import type { ArchEdge, ArchNode, Case } from "./cases";
 
-const COL_W = 176;
-const NODE_W = 148;
-const NODE_H = 50;
-const ROW_H = 74;
-const TOP = 34;
+const W = 172;
+const H = 78;
+const GX = 44;
+const PY = 122;
+const Y0 = 46;
+const VIEW_W = 1280;
 
-const KIND_LABEL: Record<ArchNode["kind"], string> = {
-  source: "Source",
-  store: "Storage",
-  compute: "Processing",
-  ai: "AI in the pipeline",
-  serve: "Consumption",
-};
+const X = (n: ArchNode) => n.x * (W + GX) + 2;
+const Y = (n: ArchNode) => Y0 + n.y * PY;
+const M = (n: ArchNode) => Y(n) + H / 2;
 
-// compact (home card): stages run top to bottom, so the boxes keep a readable size in a narrow frame
-const V_LABEL = 104;
-const V_COL = 166;
-const V_ROW = 64;
-const V_TOP = 8;
+type Pt = [number, number];
 
-function pos(n: ArchNode, vertical: boolean) {
-  if (vertical) return { x: V_LABEL + n.row * V_COL + (V_COL - NODE_W) / 2, y: V_TOP + n.col * V_ROW };
-  return { x: n.col * COL_W + (COL_W - NODE_W) / 2, y: TOP + n.row * ROW_H };
+/** Polyline with rounded corners (radius 10, smaller on short segments). */
+function line(p: Pt[]): string {
+  let d = `M${p[0]}`;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1];
+    const b = p[i];
+    const c = p[i + 1];
+    if (!c) {
+      d += ` L${b}`;
+      break;
+    }
+    const q = (u: Pt, v: Pt): Pt => {
+      const len = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1;
+      const r = Math.min(10, len / 2);
+      return [u[0] + ((v[0] - u[0]) * r) / len, u[1] + ((v[1] - u[1]) * r) / len];
+    };
+    d += ` L${q(b, a)} Q${b} ${q(b, c)}`;
+  }
+  return d;
 }
 
-/** The architecture as an SVG: data flows left to right; AI steps carry their own colour. Hover or tap a box to
- * see what it does, why it is there and how it was proven. */
-export function Architecture({ c, compact = false }: { c: Case; compact?: boolean }) {
-  const first = c.nodes.find((n) => n.kind === "ai") ?? c.nodes[0];
-  const [active, setActive] = useState<string>(first.id);
-  const [hover, setHover] = useState<string | null>(null);
-  const focus = hover ?? active;
-  const byId = Object.fromEntries(c.nodes.map((n) => [n.id, n]));
-  const rows = Math.max(...c.nodes.map((n) => n.row)) + 1;
-  const vertical = compact;
-  const width = vertical ? V_LABEL + Math.max(rows, 3) * V_COL : c.columns.length * COL_W;
-  const height = vertical
-    ? V_TOP + c.columns.length * V_ROW - (V_ROW - NODE_H) + 8
-    : TOP + rows * ROW_H - (ROW_H - NODE_H) + 8;
-  const linked = new Set(c.edges.filter((e) => e.from === focus || e.to === focus).flatMap((e) => [e.from, e.to]));
-  const node = byId[focus];
+function route(e: ArchEdge, by: Record<string, ArchNode>): Pt[] {
+  const a = by[e.from];
+  const b = by[e.to];
+  const g = e.g ?? 0;
+  const s = e.s ?? 0;
+  const t = e.t ?? 0;
+  const x1 = X(a) + W;
+  const x2 = X(b) - 7;
+  if (e.k === "v") {
+    const down = b.y > a.y;
+    const x = X(a) + W / 2 + s;
+    return [
+      [x, down ? Y(a) + H : Y(a)],
+      [x, down ? Y(b) - 7 : Y(b) + H + 7],
+    ];
+  }
+  if (e.k === "loop") {
+    const x = x1 + 20;
+    return [[x1, M(a) + s], [x, M(a) + s], [x, M(b) + t], [X(b) + W + 7, M(b) + t]];
+  }
+  if (e.k === "back") {
+    const x = X(a) - GX / 2 + g;
+    return [[X(a), M(a) + s], [x, M(a) + s], [x, M(b) + t], [X(b) + W + 7, M(b) + t]];
+  }
+  if (e.k === "lane") {
+    const y = Y0 + (e.y ?? 0) * PY + H / 2;
+    const xa = x1 + GX / 2 + g;
+    const xb = X(b) - GX / 2 + (e.g2 ?? 0);
+    const pts: Pt[] = [[x1, M(a) + s], [xa, M(a) + s], [xa, y], [xb, y], [xb, M(b) + t], [x2, M(b) + t]];
+    return pts.filter((p, i, l) => !i || p[0] !== l[i - 1][0] || p[1] !== l[i - 1][1]);
+  }
+  const xm = x1 + GX / 2 + g;
+  return M(a) + s === M(b) + t
+    ? [[x1, M(a) + s], [x2, M(b) + t]]
+    : [[x1, M(a) + s], [xm, M(a) + s], [xm, M(b) + t], [x2, M(b) + t]];
+}
+
+/** The architecture: stages left to right, orthogonal connectors, AI steps in their own colour. Select a box (click,
+ * Enter, or Previous / Next) to see what it does, why it is there and how it was proven. */
+export function Architecture({ c }: { c: Case }) {
+  const by = Object.fromEntries(c.nodes.map((n) => [n.id, n]));
+  const [cur, setCur] = useState(() => Math.max(c.nodes.findIndex((n) => n.id === c.start), 0));
+  const scroller = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const first = useRef(true);
+  const node = c.nodes[cur];
+  const near = new Set([node.id]);
+  c.edges.forEach((e) => {
+    if (e.from === node.id || e.to === node.id) {
+      near.add(e.from);
+      near.add(e.to);
+    }
+  });
+  const maxY = Math.max(...c.nodes.map((n) => n.y));
+  const height = Y0 + maxY * PY + H + 6;
+  const pick = (i: number) => setCur((i + c.nodes.length) % c.nodes.length);
+
+  // keep the selected box in view when the diagram scrolls sideways (narrow screens)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const sc = scroller.current;
+    const el = svg.current;
+    if (!sc || !el || sc.scrollWidth <= sc.clientWidth) return;
+    const k = el.getBoundingClientRect().width / VIEW_W;
+    sc.scrollTo({ left: (X(node) + W / 2) * k - sc.clientWidth / 2, behavior: "smooth" });
+  }, [node]);
 
   return (
-    <div className={compact ? "" : "grid gap-5"}>
-      <div className="overflow-x-auto [scrollbar-width:thin]">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className={`arch ${vertical ? "" : "min-w-[640px]"}`}
-          role="img"
-          aria-label={`Architecture of ${c.name}`}
-          onMouseLeave={() => setHover(null)}
-        >
-          {c.columns.map((col, i) =>
-            vertical ? (
-              <text key={col} x={0} y={V_TOP + i * V_ROW + NODE_H / 2 + 3} className="arch-col">
-                {col.toUpperCase()}
-              </text>
-            ) : (
-              <text key={col} x={i * COL_W + COL_W / 2} y={14} textAnchor="middle" className="arch-col">
-                {col.toUpperCase()}
-              </text>
-            ),
-          )}
+    <>
+      <div className="cs-scroll" ref={scroller}>
+        <svg ref={svg} className="cs-arch" viewBox={`0 0 ${VIEW_W} ${height}`} role="group" aria-label={`Architecture of ${c.name}`}>
+          <defs>
+            <marker id="cs-a" viewBox="0 0 8 8" refX={4} refY={4} markerWidth={5} markerHeight={5} orient="auto">
+              <path d="M0 0L8 4L0 8z" style={{ fill: "var(--wire)" }} />
+            </marker>
+            <marker id="cs-b" viewBox="0 0 8 8" refX={4} refY={4} markerWidth={4} markerHeight={4} orient="auto">
+              <path d="M0 0L8 4L0 8z" style={{ fill: "var(--main)" }} />
+            </marker>
+          </defs>
+          {c.columns.map((col, i) => (
+            <text key={col} className="c" x={i * (W + GX) + 2} y={18}>
+              {col}
+            </text>
+          ))}
           {c.edges.map((e) => {
-            const a = pos(byId[e.from], vertical);
-            const b = pos(byId[e.to], vertical);
-            const sameCol = byId[e.from].col === byId[e.to].col;
-            let d: string;
-            if (vertical && sameCol) {
-              const left = a.x < b.x;
-              const x1 = left ? a.x + NODE_W : a.x;
-              const x2 = left ? b.x : b.x + NODE_W;
-              d = `M${x1},${a.y + NODE_H / 2} L${x2},${b.y + NODE_H / 2}`;
-            } else if (vertical) {
-              const x1 = a.x + NODE_W / 2;
-              const y1 = a.y + NODE_H;
-              const x2 = b.x + NODE_W / 2;
-              const y2 = b.y;
-              d = `M${x1},${y1} C${x1},${y1 + 18} ${x2},${y2 - 18} ${x2},${y2}`;
-            } else if (sameCol) {
-              const down = a.y < b.y;
-              d = `M${a.x + NODE_W / 2},${down ? a.y + NODE_H : a.y} L${b.x + NODE_W / 2},${down ? b.y : b.y + NODE_H}`;
-            } else {
-              const x1 = a.x + NODE_W;
-              const y1 = a.y + NODE_H / 2;
-              const x2 = b.x;
-              const y2 = b.y + NODE_H / 2;
-              d = `M${x1},${y1} C${x1 + 30},${y1} ${x2 - 30},${y2} ${x2},${y2}`;
-            }
-            const on = e.from === focus || e.to === focus;
-            const ai = byId[e.from].kind === "ai" || byId[e.to].kind === "ai";
+            const on = e.from === node.id || e.to === node.id;
             return (
               <path
                 key={`${e.from}-${e.to}`}
-                d={d}
-                className={`arch-edge ${e.dashed ? "arch-dashed" : "arch-flow"} ${on ? (ai ? "on ai" : "on") : ""}`}
+                className={`e${e.dashed ? " d" : ""}${on ? " on" : " off"}`}
+                d={line(route(e, by))}
+                markerEnd={`url(#${on ? "cs-b" : "cs-a"})`}
               />
             );
           })}
-          {c.nodes.map((n) => {
-            const p = pos(n, vertical);
-            const dim = hover !== null && !linked.has(n.id) && n.id !== focus;
-            return (
-              <g
-                key={n.id}
-                transform={`translate(${p.x},${p.y})`}
-                className={`arch-node k-${n.kind} ${n.id === focus ? "focus" : ""} ${dim ? "dim" : ""}`}
-                onMouseEnter={() => setHover(n.id)}
-                onClick={() => setActive(n.id)}
-                tabIndex={0}
-                onFocus={() => setActive(n.id)}
-                role="button"
-                aria-label={`${n.label}: ${n.what}`}
-              >
-                <rect width={NODE_W} height={NODE_H} rx={10} className="arch-box" />
-                {n.kind === "ai" && (
-                  <g transform={`translate(${NODE_W - 26},-7)`}>
-                    <rect width={22} height={14} rx={7} className="arch-badge" />
-                    <text x={11} y={10.5} textAnchor="middle" className="arch-badge-t">
-                      AI
-                    </text>
-                  </g>
-                )}
-                <text x={12} y={21} className="arch-label">
-                  {n.label}
-                </text>
-                <text x={12} y={37} className="arch-sub">
-                  {n.sub}
-                </text>
-              </g>
-            );
-          })}
+          {c.nodes.map((n, i) => (
+            <g
+              key={n.id}
+              className={`n ${n.kind}${i === cur ? " sel" : ""}${near.has(n.id) ? "" : " off"}`}
+              tabIndex={0}
+              role="button"
+              aria-pressed={i === cur}
+              aria-label={`${n.label}: ${n.sub}`}
+              onClick={() => pick(i)}
+              onKeyDown={(ev) => {
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.preventDefault();
+                  pick(i);
+                }
+              }}
+            >
+              <rect x={X(n)} y={Y(n)} width={W} height={H} rx={10} />
+              <text className="l" x={X(n) + 13} y={Y(n) + 33}>
+                {n.label}
+              </text>
+              <text className="s" x={X(n) + 13} y={Y(n) + 55}>
+                {n.sub}
+              </text>
+            </g>
+          ))}
         </svg>
       </div>
-      {compact ? (
-        <p className="mt-3 min-h-[2.75rem] px-1 text-[13px] leading-snug text-ink-dim">
-          <span className="font-medium text-ink">{node.label}.</span> {node.what}
-        </p>
-      ) : (
-        <aside className="grid gap-5 rounded-2xl border border-line bg-bg-soft p-5 md:grid-cols-[200px_1fr]" aria-live="polite">
-          <div>
-            <p className={`font-mono text-[11px] uppercase tracking-wide ${node.kind === "ai" ? "text-ai" : "text-ink-faint"}`}>
-              {KIND_LABEL[node.kind]}
-            </p>
-            <h4 className="mt-1 text-lg font-semibold tracking-tight">{node.label}</h4>
-            <p className="text-xs text-ink-faint">{node.sub}</p>
+      <p className="cs-key">
+        <span>
+          <i />
+          AI step
+        </span>
+      </p>
+      <div className="cs-det" aria-live="polite">
+        <div>
+          <p className="nm">{node.label}</p>
+          <p className="sb">{node.sub}</p>
+          <div className="cs-walk">
+            <button type="button" onClick={() => pick(cur - 1)}>
+              Previous
+            </button>
+            <button type="button" onClick={() => pick(cur + 1)}>
+              Next
+            </button>
           </div>
-          <dl className="grid gap-4 text-sm leading-relaxed sm:grid-cols-3">
+        </div>
+        <dl>
+          <div>
+            <dt className="k">What it does</dt>
+            <dd>{node.what}</dd>
+          </div>
+          <div>
+            <dt className="k">Why it is there</dt>
+            <dd>{node.why}</dd>
+          </div>
+          {node.proof && (
             <div>
-              <dt className="text-xs font-medium text-ink-faint">What it does</dt>
-              <dd className="text-ink-dim">{node.what}</dd>
+              <dt className="k">How it was proven</dt>
+              <dd>{node.proof}</dd>
             </div>
-            <div>
-              <dt className="text-xs font-medium text-ink-faint">Why it is there</dt>
-              <dd className="text-ink-dim">{node.why}</dd>
-            </div>
-            {node.proof && (
-              <div>
-                <dt className="text-xs font-medium text-ink-faint">Proven by</dt>
-                <dd className="text-ink">{node.proof}</dd>
-              </div>
-            )}
-          </dl>
-        </aside>
-      )}
-    </div>
+          )}
+        </dl>
+      </div>
+    </>
   );
 }
