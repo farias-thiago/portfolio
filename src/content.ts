@@ -4,6 +4,7 @@ export const links = {
   github: "https://github.com/farias-thiago",
   fraudRepo: "https://github.com/farias-thiago/fraud-ai-lakehouse",
   retailRepo: "https://github.com/farias-thiago/retail-ai-lakehouse",
+  mobilityRepo: "https://github.com/farias-thiago/mobility-streaming-lakehouse",
   cv: "/cv/thiago-farias-cv.pdf?v=20261229",
 };
 
@@ -78,6 +79,20 @@ export const content = {
         repo: "View on GitHub",
         live: { label: "Open the report", href: "/reports/retail-ai-lakehouse.html" },
         hint: "Power BI report on a Direct Lake model",
+      },
+      p3: {
+        kicker: "Open source · Flink + Iceberg on AWS",
+        name: "Mobility Streaming Lakehouse",
+        desc: "A streaming lakehouse on real NYC taxi trips, replayed with known faults. Apache Flink writes them exactly once into Apache Iceberg through crashes and savepoints, a second Flink job scores every zone's demand for anomalies inside the stream, Airflow reconciles and maintains the tables, and Terraform runs the same jobs on S3, Glue and Athena.",
+        facts: [
+          { value: "0", label: "events lost or duplicated through two crashes" },
+          { value: "58.6%", label: "anomaly F1 in the stream, vs 30.3% best baseline" },
+          { value: "20k/s", label: "sustained, with p95 freshness of 28 s" },
+        ],
+        tags: ["Apache Flink", "Apache Iceberg", "Redpanda", "Airflow", "Trino", "Athena", "Terraform", "Grafana"],
+        repo: "View on GitHub",
+        live: { label: "Open the report", href: "/reports/mobility-stream-reliability.html" },
+        hint: "Stream Reliability report on Iceberg tables in S3",
       },
       browserHint: "Risk Intelligence report on Unity Catalog tables",
     },

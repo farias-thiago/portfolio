@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import { content, links, type Content } from "./content";
 import { Architecture } from "./Arch";
-import { CASES, FRAUD, RETAIL, type Case } from "./cases";
+import { CASES, FRAUD, MOBILITY, RETAIL, type Case } from "./cases";
 import { CaseStudy } from "./CaseStudy";
 
 const YEAR = new Date().getFullYear();
@@ -48,10 +48,10 @@ export default function App() {
             c={cs}
             shots={
               <BrowserFrame
-                hint={cs === FRAUD ? t.work.browserHint : t.work.p2.hint}
-                shots={cs === FRAUD ? FRAUD_SHOTS : RETAIL_SHOTS}
+                hint={cs === FRAUD ? t.work.browserHint : cs === RETAIL ? t.work.p2.hint : t.work.p3.hint}
+                shots={cs === FRAUD ? FRAUD_SHOTS : cs === RETAIL ? RETAIL_SHOTS : MOBILITY_SHOTS}
                 project={cs.name}
-                aspect={cs === FRAUD ? "aspect-[16/11]" : "aspect-[1122/840]"}
+                aspect={cs === RETAIL ? "aspect-[1122/840]" : "aspect-[16/11]"}
                 parallax={false}
               />
             }
@@ -409,6 +409,13 @@ const RETAIL_SHOTS: Shot[] = [
   { light: "/img/retail-guide-light.png", dark: "/img/retail-guide.png", label: "Guide" },
 ];
 
+const MOBILITY_SHOTS: Shot[] = [
+  { light: "/img/mobility-anomalies-light.png", dark: "/img/mobility-anomalies-dark.png", label: "Anomalies" },
+  { light: "/img/mobility-correctness-light.png", dark: "/img/mobility-correctness-dark.png", label: "Correctness" },
+  { light: "/img/mobility-performance-light.png", dark: "/img/mobility-performance-dark.png", label: "Performance" },
+  { light: "/img/mobility-guide-light.png", dark: "/img/mobility-guide-dark.png", label: "Guide" },
+];
+
 type Project = {
   kicker: string;
   name: string;
@@ -444,6 +451,17 @@ function Work({ t }: { t: Content }) {
           project="Retail AI Lakehouse"
           aspect="aspect-[1122/840]"
           flip
+        />
+      </div>
+      <div className="mt-24">
+        <ProjectCard
+          p={t.work.p3}
+          href={links.mobilityRepo}
+          cs={MOBILITY}
+          shots={MOBILITY_SHOTS}
+          hint={t.work.p3.hint}
+          project="Mobility Streaming Lakehouse"
+          aspect="aspect-[16/11]"
         />
       </div>
     </section>
