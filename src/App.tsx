@@ -208,7 +208,6 @@ function Hero({ t }: { t: Content }) {
             animate={{ y: [0, -6, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           />
-          <span className="absolute -bottom-1 -right-1 size-4 rounded-full border-[3px] border-bg bg-emerald-500" aria-hidden />
         </motion.div>
         <motion.p variants={rise} className="mb-5 font-mono text-xs text-ink-faint">
           {t.hero.eyebrow}
