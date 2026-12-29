@@ -1,5 +1,5 @@
 export const links = {
-  email: "dev.thiagofarias@gmail.com",
+  email: "hello@thiagofarias.dev",
   linkedin: "https://www.linkedin.com/in/fariasthiago/",
   github: "https://github.com/farias-thiago",
   fraudRepo: "https://github.com/farias-thiago/fraud-ai-lakehouse",
