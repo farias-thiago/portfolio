@@ -1,0 +1,315 @@
+/** Case studies: the engineering behind each project. Every number comes from the project's README, where it was
+ * measured on the data and checked against a ground truth or an independent query. */
+
+export type NodeKind = "source" | "store" | "compute" | "ai" | "serve";
+
+export type ArchNode = {
+  id: string;
+  label: string;
+  sub: string;
+  col: number;
+  row: number;
+  kind: NodeKind;
+  what: string;
+  why: string;
+  proof?: string;
+};
+
+export type ArchEdge = { from: string; to: string; dashed?: boolean };
+
+export type Bar = { label: string; value: number; display: string; ours?: boolean };
+
+export type AiStep = {
+  title: string;
+  node: string;
+  decides: string;
+  guard: string;
+  metric: string;
+  lowerIsBetter?: boolean;
+  bars: Bar[];
+  note: string;
+};
+
+export type Finding = { title: string; found: string; proved: string; fixed: string };
+
+export type Step = { name: string; text: string; proof: string };
+
+export type Case = {
+  slug: string;
+  name: string;
+  kicker: string;
+  pitch: string;
+  tags: string[];
+  repo: string;
+  report: string;
+  proof: { value: string; label: string }[];
+  columns: string[];
+  nodes: ArchNode[];
+  edges: ArchEdge[];
+  steps: Step[];
+  ai: AiStep[];
+  findings: Finding[];
+};
+
+export const FRAUD: Case = {
+  slug: "fraud-ai-lakehouse",
+  name: "Fraud AI Lakehouse",
+  kicker: "Case study · Databricks",
+  pitch:
+    "6.3 million mobile-money transactions arrive hour by hour, flow through a governed medallion lakehouse, get scored by a model inside the pipeline, and the riskiest alerts are triaged by an LLM that returns structured, auditable decisions.",
+  tags: ["Lakeflow Declarative Pipelines", "Auto Loader", "Unity Catalog", "MLflow", "LightGBM", "ai_query", "Asset Bundles"],
+  repo: "https://github.com/farias-thiago/fraud-ai-lakehouse",
+  report: "/reports/fraud-risk-intelligence.html",
+  proof: [
+    { value: "0", label: "rows lost: bronze matches the 6,362,620-row source, 16 quarantined with their rule" },
+    { value: "93.5%", label: "of fraud value flagged on an out-of-time test month" },
+    { value: "5×", label: "fewer frauds released by the LLM triage than by cutting the lowest scores" },
+    { value: "176", label: "unit tests in CI, plus an evaluation gate on every prompt change" },
+  ],
+  columns: ["Sources", "Landing", "Bronze · Silver", "Features · ML", "LLM", "Serve"],
+  nodes: [
+    { id: "paysim", label: "PaySim", sub: "6.36M transactions", col: 0, row: 0, kind: "source",
+      what: "Public mobile-money simulation: 743 hours of transactions with a fraud label.",
+      why: "Large enough to behave like production, with a label to measure everything against." },
+    { id: "cdc", label: "Customer CDC", sub: "generator", col: 0, row: 1, kind: "source",
+      what: "6.49M customer events: inserts, changes and closures, some out of order.",
+      why: "Real customer data changes over time; the dimension has to stay correct when it does." },
+    { id: "disputes_src", label: "Disputes", sub: "EN · ES · FR · DE", col: 0, row: 2, kind: "source",
+      what: "8,543 free-text dispute messages, with amounts written in local styles.",
+      why: "In fraud operations, labels arrive late and through customers." },
+    { id: "landing", label: "Landing volume", sub: "hourly replay", col: 1, row: 0.5, kind: "store",
+      what: "A replay job moves N simulated hours per run into a Unity Catalog volume.",
+      why: "Turns a static CSV into data that arrives over time, as a real feed does." },
+    { id: "bronze", label: "Bronze", sub: "Auto Loader", col: 2, row: 0, kind: "compute",
+      what: "Incremental ingestion of each new file, with the source file and ingest time on every row.",
+      why: "Exactly the files that arrived, once each: a rerun picks up nothing twice.",
+      proof: "Bronze matches the source manifest row for row." },
+    { id: "silver", label: "Silver", sub: "rules + dedup", col: 2, row: 1, kind: "compute",
+      what: "Typed, deduplicated transactions. Hard rules quarantine a row with the names of the rules it broke; soft rules only measure.",
+      why: "Bad rows are kept and explained, never silently dropped.",
+      proof: "Silver 6,362,604 + quarantine 16 = bronze; 0 duplicate ids." },
+    { id: "dim", label: "dim_customer", sub: "SCD2 · AUTO CDC", col: 2, row: 2, kind: "compute",
+      what: "Customer history from the CDC feed, deletes and out-of-order events included.",
+      why: "Each transaction must see the customer as they were at that moment." },
+    { id: "features", label: "Features", sub: "point in time", col: 3, row: 0, kind: "compute",
+      what: "Behaviour features per transaction; every window ends one hour before it.",
+      why: "No feature may use information from the future.",
+      proof: "Re-computed with an independent query: identical values." },
+    { id: "model", label: "Model scoring", sub: "LightGBM @champion", col: 3, row: 1, kind: "ai",
+      what: "The pipeline loads the champion from Unity Catalog and scores every transaction, with its top three SHAP reasons.",
+      why: "Promoting a better model changes the next run with no code change.",
+      proof: "Precision, recall and alerts re-computed in SQL equal the training metrics exactly." },
+    { id: "triage", label: "LLM triage", sub: "ai_query · JSON schema", col: 4, row: 0, kind: "ai",
+      what: "Each new alert gets a risk level, a pattern, an action and the evidence it relied on.",
+      why: "An analyst needs to know what to do and why, not only a score.",
+      proof: "0 of 2,600 answers cite evidence the LLM was not given." },
+    { id: "extract", label: "Dispute extraction", sub: "ai_query", col: 4, row: 1, kind: "ai",
+      what: "Free text in four languages becomes a claim type, an amount, a date and a language.",
+      why: "Turns customer messages into labels the platform can use.",
+      proof: "Amounts 99.99% correct; 8,235 disputes matched, all to the right transaction." },
+    { id: "gate", label: "Eval gate", sub: "CI · frozen sample", col: 4, row: 2, kind: "compute",
+      what: "Every prompt change answers the same 200 alerts; the job fails if a metric gets worse.",
+      why: "A prompt is code: it needs a regression test." },
+    { id: "gold", label: "Gold", sub: "alerts · PII masks", col: 5, row: 0.5, kind: "store",
+      what: "Alerts, triage, disputes and a curated view; 33 columns classified, 12 masked.",
+      why: "One governed layer for the report and for natural-language questions." },
+    { id: "report", label: "Report · Genie", sub: "consumers", col: 5, row: 1.5, kind: "serve",
+      what: "The Risk Intelligence report and a Genie space over the curated view.",
+      why: "The last step, not the product: it shows numbers that were already proven." },
+  ],
+  edges: [
+    { from: "paysim", to: "landing" }, { from: "cdc", to: "landing" }, { from: "landing", to: "bronze" },
+    { from: "disputes_src", to: "bronze" }, { from: "bronze", to: "silver" }, { from: "bronze", to: "dim" },
+    { from: "silver", to: "features" }, { from: "dim", to: "features" }, { from: "features", to: "model" },
+    { from: "model", to: "triage" }, { from: "bronze", to: "extract" }, { from: "gate", to: "triage", dashed: true },
+    { from: "triage", to: "gold" }, { from: "extract", to: "gold" }, { from: "model", to: "gold" },
+    { from: "gold", to: "report" },
+  ],
+  steps: [
+    { name: "Ingest", text: "Hourly files land in a volume; Auto Loader picks up each new file once.", proof: "bronze = source, 6,362,620 rows" },
+    { name: "Validate", text: "Six hard rules quarantine rows with the rule names; two soft rules only measure.", proof: "16 quarantined, each explained" },
+    { name: "History", text: "Customer dimension as SCD Type 2 from a CDC feed, with deletes and late events.", proof: "AUTO CDC, out of order handled" },
+    { name: "Features", text: "Point-in-time behaviour features: every window closes an hour before the transaction.", proof: "independent recompute: identical" },
+    { name: "Score", text: "The champion model scores every transaction inside the pipeline, with SHAP reasons.", proof: "SQL recompute = MLflow metrics" },
+    { name: "Govern", text: "PII classified and masked in Unity Catalog as code; nothing personal reaches the LLM.", proof: "33 columns tagged, 12 masked" },
+  ],
+  ai: [
+    { title: "A model that scores inside the pipeline", node: "model",
+      decides: "Whether a transaction becomes an alert, and the three features that pushed its score up.",
+      guard: "The champion uses no balance feature: those encode the simulator, not fraud. The threshold is the lowest cost within a 3% alert budget.",
+      metric: "Expected cost on the out-of-time test month", lowerIsBetter: true,
+      bars: [
+        { label: "Champion model", value: 173, display: "173 M", ours: true },
+        { label: "Rule: amount = full balance", value: 488, display: "488 M" },
+        { label: "PaySim isFlaggedFraud", value: 2616, display: "2,616 M" },
+      ],
+      note: "64% cheaper than the best simple rule: the rule misses the largest frauds." },
+    { title: "An LLM that triages the alert queue", node: "triage",
+      decides: "Risk level, fraud pattern and action for each alert, with the evidence it relied on.",
+      guard: "JSON schema with enums, the same inputs as the model, a grounding check in SQL, prompt versions on every row.",
+      metric: "Frauds let through when releasing 16% of the queue", lowerIsBetter: true,
+      bars: [
+        { label: "LLM triage", value: 18, display: "18 frauds", ours: true },
+        { label: "Cut the lowest scores", value: 98, display: "98 frauds" },
+      ],
+      note: "To escalate it ties with the score; to release it is far better, 24× less fraud value let through." },
+    { title: "An LLM that reads disputes in four languages", node: "extract",
+      decides: "Claim type, amount, date and language of each customer message.",
+      guard: "The LLM copies the amount verbatim and a unit-tested parser converts it: the LLM finds, code computes.",
+      metric: "Amounts extracted correctly, by prompt version",
+      bars: [
+        { label: "v3: verbatim + parser", value: 99.99, display: "99.99%", ours: true },
+        { label: "v2: LLM converts", value: 95.7, display: "95.7%" },
+      ],
+      note: "v2 misread European separators and dropped multipliers; the fix moved the arithmetic out of the LLM." },
+  ],
+  findings: [
+    { title: "A perfect model is a broken model",
+      found: "The first model scored PR-AUC 1.000 on the out-of-time test.",
+      proved: "97.8% of frauds move exactly the full balance, and 0.0% of legit transactions do: the simulator's signature.",
+      fixed: "The champion uses behaviour only (PR-AUC 0.664), a model that learns fraud rather than the simulator." },
+    { title: "The cheapest threshold flagged 81% of transactions",
+      found: "Minimising expected cost alone pushed the threshold to 0.0003.",
+      proved: "No analyst team can review 81% of the traffic.",
+      fixed: "The threshold is the lowest cost within a 3% alert budget, chosen on the validation window." },
+    { title: "51 bad answers, one cause",
+      found: "Prompt v2 cited evidence it was not given in 51 of 2,500 answers.",
+      proved: "All 51 cited the same field: a data representation problem, not a prompt problem.",
+      fixed: "A missing value is sent as \"missing: no history\". Ungrounded answers fell to 0 of 2,520." },
+    { title: "An uncalibrated judge measures the judge",
+      found: "The LLM judge rejected 37 of 200 explanations.",
+      proved: "A manual review found 3 real problems; the judge punished rounding.",
+      fixed: "A deterministic scorer gates; the judge stays advisory until it agrees with it over 90% of the time." },
+  ],
+};
+
+export const RETAIL: Case = {
+  slug: "retail-ai-lakehouse",
+  name: "Retail AI Lakehouse",
+  kicker: "Case study · Snowflake + Microsoft Fabric",
+  pitch:
+    "Daily batches of 2.1 million order lines land in Snowflake, dbt builds SCD Type 2 history that stays correct when changes arrive late or twice, two Cortex AI steps run inside the pipeline, and the governed tables are mirrored into Fabric for forecasting and Power BI.",
+  tags: ["Snowflake", "dbt", "Cortex AI", "Microsoft Fabric", "Direct Lake", "Power BI", "fabric-cicd"],
+  repo: "https://github.com/farias-thiago/retail-ai-lakehouse",
+  report: "/reports/retail-ai-lakehouse.html",
+  proof: [
+    { value: "0", label: "differences over 673 files and 3,184,487 rows reconciled" },
+    { value: "0", label: "mismatches between the SCD2 history and the generated truth" },
+    { value: "98.9%", label: "of loyalty sign-ups resolved to the right customer, 0 wrong links" },
+    { value: "12.5%", label: "forecast WAPE, against 26.8% for a seasonal naive" },
+  ],
+  columns: ["Sources", "Snowflake raw", "dbt core", "Cortex AI", "Publish", "Microsoft Fabric"],
+  nodes: [
+    { id: "contoso", label: "Contoso V2", sub: "2.1M order lines", col: 0, row: 0, kind: "source",
+      what: "Public retail dataset: orders, customers, products and stores.",
+      why: "Realistic volume and shape; the seed up to 2023, then 111 days as daily batches." },
+    { id: "gen", label: "Generators", sub: "with ground truth", col: 0, row: 1, kind: "source",
+      what: "CDC feeds, messy loyalty sign-ups and reviews in four languages, each with a truth file the pipeline never reads.",
+      why: "Contoso has no change history and no free text; these make every step measurable." },
+    { id: "raw", label: "RAW", sub: "COPY INTO · manifest", col: 1, row: 0.5, kind: "store",
+      what: "Each batch is loaded by column name; every file is recorded and its rows reconciled.",
+      why: "A rerun is a no-op, and a new column fails the load instead of being lost.",
+      proof: "673 files, 3,184,487 rows, 0 differences." },
+    { id: "staging", label: "Staging", sub: "dbt · dedup", col: 2, row: 0, kind: "compute",
+      what: "Typed views; duplicate change events removed.",
+      why: "Feeds deliver the same change twice." },
+    { id: "core", label: "Core", sub: "SCD2 · fact_sales", col: 2, row: 1, kind: "compute",
+      what: "Dimensions rebuilt per changed key in event time; each order line joined to the versions valid on its date.",
+      why: "A MERGE cannot place an event that happened before the current version.",
+      proof: "0 mismatches vs the truth; the incremental build equals a rebuild from scratch." },
+    { id: "er", label: "Entity resolution", sub: "AI_EMBED + LLM judge", col: 3, row: 0, kind: "ai",
+      what: "Each sign-up is matched to a customer, to an earlier sign-up, or declared a new person.",
+      why: "Loyalty sign-ups have no customer key and are typed by hand.",
+      proof: "98.9% correct on the test months, 0 wrong links." },
+    { id: "reviews", label: "Review extraction", sub: "AI_COMPLETE · grounded", col: 3, row: 1, kind: "ai",
+      what: "Language, order number, product and each aspect's sentiment, with verbatim evidence.",
+      why: "Free text becomes facts that can be joined to sales.",
+      proof: "Every kept value found in the text; 0 reviews put on the wrong product." },
+    { id: "marts", label: "Publish tables", sub: "no PII", col: 4, row: 0, kind: "store",
+      what: "The six tables Fabric receives, with no personal column at all.",
+      why: "Governance by construction: what is never sent cannot leak." },
+    { id: "secure", label: "Secure views", sub: "masked by role", col: 4, row: 1, kind: "store",
+      what: "Analyst views that mask PII by role and filter rows by region.",
+      why: "Standard edition has no masking policies; tags and secure views do the job.",
+      proof: "Verified by querying as every role." },
+    { id: "mirror", label: "Mirroring", sub: "OneLake · key-pair", col: 5, row: 0, kind: "store",
+      what: "Fabric mirrors the publish tables into OneLake as Delta.",
+      why: "No copy jobs to maintain; changes arrive in one to two minutes.",
+      proof: "All six tables match Snowflake row for row." },
+    { id: "forecast", label: "Forecast", sub: "LightGBM notebook", col: 5, row: 1, kind: "ai",
+      what: "Weekly units per region and category, eight weeks ahead, in a Spark notebook.",
+      why: "Fabric does the ML and the reporting on data that is already governed.",
+      proof: "WAPE 12.5% on a 26-week out-of-time holdout." },
+    { id: "pbi", label: "Power BI", sub: "Direct Lake", col: 5, row: 2, kind: "serve",
+      what: "A Direct Lake semantic model and a report, both as code.",
+      why: "The last step: every measure was checked against Snowflake.",
+      proof: "Measures equal to Snowflake." },
+  ],
+  edges: [
+    { from: "contoso", to: "raw" }, { from: "gen", to: "raw" }, { from: "raw", to: "staging" },
+    { from: "staging", to: "core" }, { from: "staging", to: "er" }, { from: "staging", to: "reviews" },
+    { from: "er", to: "core" }, { from: "reviews", to: "marts" }, { from: "core", to: "marts" },
+    { from: "core", to: "secure" }, { from: "marts", to: "mirror" }, { from: "mirror", to: "forecast" },
+    { from: "mirror", to: "pbi" }, { from: "forecast", to: "pbi" },
+  ],
+  steps: [
+    { name: "Load", text: "COPY INTO by column name, a manifest per file and a row reconciliation.", proof: "3,184,487 rows, 0 differences" },
+    { name: "History", text: "SCD Type 2 rebuilt per changed key, so late, out-of-order and duplicate events land right.", proof: "0 mismatches vs truth" },
+    { name: "Facts", text: "Each order line joins the versions valid on its date, re-resolved when history changes.", proof: "28,025 lines checked, 0 wrong" },
+    { name: "Govern", text: "PII tagged from one YAML, masked by role, filtered by region; Fabric gets no PII.", proof: "checked as every role" },
+    { name: "Mirror", text: "Publish tables mirrored into OneLake; a Direct Lake model reads them.", proof: "row for row equal" },
+    { name: "Guard cost", text: "Every dbt run checks the account's AI credits first and refuses above a budget.", proof: "monitors miss AI credits" },
+  ],
+  ai: [
+    { title: "Entity resolution with embeddings and an LLM judge", node: "er",
+      decides: "Which customer a hand-typed loyalty sign-up belongs to, or that it is a new person.",
+      guard: "Blocking finds candidates, a fuzzy score decides the clear cases, and the LLM judges only the ambiguous band; answers are cached by prompt version.",
+      metric: "Sign-ups resolved correctly, February to April (thresholds set on January)",
+      bars: [
+        { label: "Fuzzy score + LLM judge", value: 98.9, display: "98.9%", ours: true },
+        { label: "Fuzzy score, no LLM", value: 97.9, display: "97.9%" },
+        { label: "Embedding similarity only", value: 90.5, display: "90.5%" },
+        { label: "Exact keys", value: 65.4, display: "65.4%" },
+      ],
+      note: "0 wrong links: merging two different people is worse than a duplicate, so the judge is cautious on purpose." },
+    { title: "Reviews turned into grounded facts", node: "reviews",
+      decides: "Language, order number, product mention and the sentiment of each aspect, with verbatim evidence.",
+      guard: "Every value must appear in the text, checked in SQL; a review without evidence stays unmatched rather than guessed.",
+      metric: "Aspect F1 in four languages, February to April",
+      bars: [
+        { label: "AI_COMPLETE + grounding", value: 99.4, display: "99.4%", ours: true },
+        { label: "Cortex AI_SENTIMENT", value: 61.9, display: "61.9%" },
+      ],
+      note: "AI_SENTIMENT scores every aspect it is given, including ones the review never mentions." },
+    { title: "A demand forecast in Fabric", node: "forecast",
+      decides: "Weekly units per store region and category (32 series), eight weeks ahead.",
+      guard: "Every feature is known eight weeks before the week it predicts, and a unit test proves it. Scored on the last 26 weeks, held out.",
+      metric: "WAPE on the holdout", lowerIsBetter: true,
+      bars: [
+        { label: "LightGBM, one global model", value: 12.5, display: "12.5%", ours: true },
+        { label: "Moving average, 4 weeks", value: 26.3, display: "26.3%" },
+        { label: "Seasonal naive", value: 26.8, display: "26.8%" },
+      ],
+      note: "Better than the seasonal naive in 28 of 32 series; the Fabric run reproduces the local backtest to the fourth decimal." },
+  ],
+  findings: [
+    { title: "A NULL that cost 16 points of recall",
+      found: "Blocking recall fell to 84%.",
+      proved: "CONCAT_WS returns NULL when any part is NULL: every sign-up without a middle initial lost its text and embedding.",
+      fixed: "Missing parts are now skipped: blocking finds the true match for 1,879 of 1,881 sign-ups. Recall is measured apart from accuracy, so it cannot hide." },
+    { title: "AI credits the monitors never saw",
+      found: "Resource monitors showed 3.4 credits.",
+      proved: "Reconciling the metering history showed Cortex had used 7.5 more.",
+      fixed: "Every dbt run sums the account's AI credits first and refuses to run above a budget." },
+    { title: "Late changes a MERGE cannot place",
+      found: "10% of change events arrive late, 5% twice, some out of order.",
+      proved: "A MERGE only closes the current version, so an earlier event has nowhere to go.",
+      fixed: "Each changed key's history is rebuilt in event time: 0 mismatches, incremental = full rebuild." },
+    { title: "Tables the mirror would have skipped",
+      found: "Fabric mirroring does not replicate transient tables.",
+      proved: "dbt-snowflake builds transient tables by default, so the publish tables would never reach Fabric.",
+      fixed: "Publish tables are built as permanent tables; the mirror matches Snowflake row for row." },
+  ],
+};
+
+export const CASES = [FRAUD, RETAIL];

@@ -10,31 +10,62 @@ import {
   type MotionValue,
 } from "motion/react";
 import { content, links, type Content } from "./content";
+import { Architecture } from "./Arch";
+import { CASES, FRAUD, RETAIL, type Case } from "./cases";
+import { CaseStudy } from "./CaseStudy";
 
 const YEAR = new Date().getFullYear();
 
 const SECTIONS = ["home", "work", "experience", "stack", "contact"] as const;
 type Section = (typeof SECTIONS)[number];
 
+/** /work/<slug> opens a case study; everything else is the one-page site. */
+function currentCase(): Case | undefined {
+  const slug = window.location.pathname.match(/^\/work\/([^/]+)\/?$/)?.[1];
+  return CASES.find((c) => c.slug === slug);
+}
+
 export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const t = content.en;
+  const cs = currentCase();
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
 
+  useEffect(() => {
+    if (cs) document.title = `${cs.name} · case study · Thiago Farias`;
+  }, [cs]);
+
   return (
     <MotionConfig reducedMotion="user">
-      <Nav t={t} dark={dark} setDark={setDark} />
+      <Nav t={t} dark={dark} setDark={setDark} base={cs ? "/" : ""} />
       <main className="mx-auto max-w-5xl px-5 sm:px-8">
-        <Hero t={t} />
-        <Bio text={t.bio} />
-        <Work t={t} />
-        <Experience t={t} />
-        <Stack t={t} />
-        <Contact t={t} />
+        {cs ? (
+          <CaseStudy
+            c={cs}
+            shots={
+              <BrowserFrame
+                hint={cs === FRAUD ? t.work.browserHint : t.work.p2.hint}
+                shots={cs === FRAUD ? FRAUD_SHOTS : RETAIL_SHOTS}
+                project={cs.name}
+                aspect={cs === FRAUD ? "aspect-[16/11]" : "aspect-[1122/840]"}
+                parallax={false}
+              />
+            }
+          />
+        ) : (
+          <>
+            <Hero t={t} />
+            <Bio text={t.bio} />
+            <Work t={t} />
+            <Experience t={t} />
+            <Stack t={t} />
+            <Contact t={t} />
+          </>
+        )}
       </main>
       <footer className="mx-auto max-w-5xl px-5 pb-10 pt-6 font-mono text-xs text-ink-faint sm:px-8">
         <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-6">
@@ -70,13 +101,15 @@ function Nav(props: {
   t: Content;
   dark: boolean;
   setDark: (d: boolean) => void;
+  /** "/" on a case study page, so the section links go back to the one-page site */
+  base: string;
 }) {
-  const { t, dark, setDark } = props;
+  const { t, dark, setDark, base } = props;
   const active = useActiveSection();
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5 sm:px-8">
-        <a href="#home" className="group flex items-center gap-2.5" aria-label="thiagofarias.dev, back to top">
+        <a href={`${base}#home`} className="group flex items-center gap-2.5" aria-label="thiagofarias.dev, back to top">
           {/* hover: the photo pops (spring overshoot) and grows; the name slides to make room */}
           <img
             src="/img/avatar.jpg"
@@ -92,7 +125,7 @@ function Nav(props: {
             {SECTIONS.filter((id) => id !== "home").map((id) => (
               <a
                 key={id}
-                href={`#${id}`}
+                href={`${base}#${id}`}
                 className={`relative rounded-full px-2.5 py-1.5 text-[13px] transition-colors sm:px-3 ${
                   active === id ? "text-ink" : "text-ink-dim hover:text-ink"
                 } ${id === "stack" || id === "experience" ? "hidden sm:block" : ""}`}
@@ -394,6 +427,7 @@ function Work({ t }: { t: Content }) {
       <ProjectCard
         p={t.work.p1}
         href={links.fraudRepo}
+        cs={FRAUD}
         shots={FRAUD_SHOTS}
         hint={t.work.browserHint}
         project="Fraud AI Lakehouse"
@@ -404,6 +438,7 @@ function Work({ t }: { t: Content }) {
         <ProjectCard
           p={t.work.p2}
           href={links.retailRepo}
+          cs={RETAIL}
           shots={RETAIL_SHOTS}
           hint={t.work.p2.hint}
           project="Retail AI Lakehouse"
@@ -418,6 +453,7 @@ function Work({ t }: { t: Content }) {
 function ProjectCard({
   p,
   href,
+  cs,
   shots,
   hint,
   project,
@@ -427,6 +463,7 @@ function ProjectCard({
 }: {
   p: Project;
   href: string;
+  cs: Case;
   shots: Shot[];
   hint: string;
   project: string;
@@ -457,10 +494,16 @@ function ProjectCard({
         </ul>
         <div className="mt-7 flex flex-wrap gap-3">
           <a
+            href={`/work/${cs.slug}`}
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
+          >
+            Read the case study →
+          </a>
+          <a
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink transition-transform hover:-translate-y-0.5"
           >
             {p.repo} ↗
           </a>
@@ -481,7 +524,7 @@ function ProjectCard({
         </div>
       </Reveal>
       <Reveal delay={0.1} className={flip ? "lg:order-1" : ""}>
-        <BrowserFrame hint={hint} shots={shots} project={project} aspect={aspect} parallax={parallax} />
+        <BrowserFrame hint={hint} shots={shots} project={project} aspect={aspect} parallax={parallax} diagram={cs} />
       </Reveal>
     </div>
   );
@@ -493,14 +536,19 @@ function BrowserFrame({
   project,
   aspect,
   parallax,
+  diagram,
 }: {
   hint: string;
   shots: Shot[];
   project: string;
   aspect: string;
   parallax: boolean;
+  /** when given, the first tab is the architecture, ahead of the report pages */
+  diagram?: Case;
 }) {
+  const offset = diagram ? 1 : 0;
   const [tab, setTab] = useState(0);
+  const shot = shots[Math.max(tab - offset, 0)];
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0.2, 0.8], parallax ? ["0%", "-18%"] : ["0%", "0%"]);
@@ -514,9 +562,9 @@ function BrowserFrame({
             <span className="size-2.5 rounded-full bg-ink-faint/30" />
           </div>
           <div className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist">
-            {shots.map((s, i) => (
+            {[...(diagram ? ["Architecture"] : []), ...shots.map((s) => s.label)].map((label, i) => (
               <button
-                key={s.label}
+                key={label}
                 role="tab"
                 aria-selected={tab === i}
                 onClick={() => setTab(i)}
@@ -524,15 +572,20 @@ function BrowserFrame({
                   tab === i ? "bg-bg text-ink shadow-sm" : "text-ink-faint hover:text-ink"
                 }`}
               >
-                {s.label}
+                {label}
               </button>
             ))}
           </div>
         </div>
+        {diagram && tab === 0 ? (
+          <div className="bg-bg p-4">
+            <Architecture c={diagram} compact />
+          </div>
+        ) : (
         <div className={`relative ${aspect} overflow-hidden bg-[#f5f6f8] dark:bg-[#101214]`}>
           <AnimatePresence initial={false}>
             <motion.div
-              key={shots[tab].label}
+              key={shot.label}
               style={{ y }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -541,20 +594,23 @@ function BrowserFrame({
               className="absolute inset-x-0 top-0"
             >
               <img
-                src={shots[tab].light}
-                alt={`${shots[tab].label} page of the ${project} project`}
+                src={shot.light}
+                alt={`${shot.label} page of the ${project} project`}
                 className="w-full dark:hidden"
               />
               <img
-                src={shots[tab].dark}
-                alt={`${shots[tab].label} page of the ${project} project`}
+                src={shot.dark}
+                alt={`${shot.label} page of the ${project} project`}
                 className="hidden w-full dark:block"
               />
             </motion.div>
           </AnimatePresence>
         </div>
+        )}
       </div>
-      <figcaption className="mt-3 text-center font-mono text-[11px] text-ink-faint">{hint}</figcaption>
+      <figcaption className="mt-3 text-center font-mono text-[11px] text-ink-faint">
+        {diagram && tab === 0 ? "Architecture: hover a box to see what it does" : hint}
+      </figcaption>
     </figure>
   );
 }
